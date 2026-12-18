@@ -277,10 +277,10 @@ function showAppPopup(message, title = "", type = "") {
   const messageText = String(message ?? "");
 
   if (!type) {
-    if (/สำเร็จ|เรียบร้อย/i.test(messageText)) {
-      type = "success";
-    } else if (/ไม่สำเร็จ|ผิดพลาด|error|ไม่สามารถ/i.test(messageText)) {
+    if (/ไม่สำเร็จ|ผิดพลาด|error|ไม่สามารถ/i.test(messageText)) {
       type = "error";
+    } else if (/สำเร็จ|เรียบร้อย/i.test(messageText)) {
+      type = "success";
     } else {
       type = "warning";
     }
@@ -912,20 +912,21 @@ async function uploadParcelCoverPhoto(file, projectId) {
 // AUTO SAVE
 // ====================
 
-async function saveDrawings() {
+async function saveDrawings(newDwgLayers = null) {
   try {
     if (!currentProjectId) {
       console.warn("ไม่มี project_id ระบบจะไม่บันทึกแปลงเข้า Project");
-      return;
+      return false;
     }
 
-    const polygonLayers = [];
-
-    drawnItems.eachLayer(function (layer) {
-      if (layer instanceof L.Polygon || layer instanceof L.Rectangle) {
-        polygonLayers.push(layer);
-      }
-    });
+    const polygonLayers = newDwgLayers ?? [];
+    if (!newDwgLayers) {
+      drawnItems.eachLayer(function (layer) {
+        if (layer instanceof L.Polygon || layer instanceof L.Rectangle) {
+          polygonLayers.push(layer);
+        }
+      });
+    }
 
     if (polygonLayers.length === 0) {
       console.warn("ไม่มี polygon สำหรับ save");
@@ -1058,14 +1059,17 @@ async function saveDrawings() {
       });
     }
 
-    const deleteResult = await supabase
-      .from("survey_project_parcels")
-      .delete()
-      .eq("project_id", currentProjectId);
+    // นำเข้า DWG เพิ่มเฉพาะชุดใหม่ โดยไม่ลบข้อมูลเดิม
+    if (!newDwgLayers) {
+      const deleteResult = await supabase
+        .from("survey_project_parcels")
+        .delete()
+        .eq("project_id", currentProjectId);
 
-    if (deleteResult.error) {
-      console.error("DELETE PROJECT PARCEL ERROR:", deleteResult.error);
-      return;
+      if (deleteResult.error) {
+        console.error("DELETE PROJECT PARCEL ERROR:", deleteResult.error);
+        return;
+      }
     }
 
     const insertResult = await supabase
@@ -1081,6 +1085,7 @@ async function saveDrawings() {
     }
 
     console.log("SAVE PROJECT PARCEL SUCCESS:", features.length);
+    return true;
   } catch (error) {
     console.error("SAVE DRAWINGS ERROR:", error);
 
@@ -2030,37 +2035,75 @@ function extractClosedPolylineCoordinates(entity) {
   return coordinates;
 }
 
-async function detectDwgCoordinateMode(coordinates) {
-  const allAreLongitudeLatitude = coordinates.every(function (coordinate) {
-    return (
-      coordinate[0] >= -180 &&
-      coordinate[0] <= 180 &&
-      coordinate[1] >= -90 &&
-      coordinate[1] <= 90
-    );
-  });
-
-  if (allAreLongitudeLatitude) {
-    return {
-      type: "WGS84",
-      zone: null,
-    };
+function classifyDwgCoordinates(coordinates) {
+  if (
+    coordinates.every(([x, y]) =>
+      x >= -180 && x <= 180 && y >= -90 && y <= 90
+    )
+  ) {
+    return "WGS84";
   }
+  if (
+    coordinates.every(([x, y]) =>
+      x >= 100000 && x <= 900000 && y >= 0 && y <= 10000000
+    )
+  ) {
+    return "UTM";
+  }
+  return "UNKNOWN";
+}
 
-  const looksLikeUtm = coordinates.every(function (coordinate) {
-    return (
-      coordinate[0] >= 100000 &&
-      coordinate[0] <= 900000 &&
-      coordinate[1] >= 0 &&
-      coordinate[1] <= 10000000
-    );
-  });
+function describeDwgRing({ entity, ring, index }) {
+  const range = ring.reduce(
+    (b, [x, y]) => ({
+      minX: Math.min(b.minX, x),
+      maxX: Math.max(b.maxX, x),
+      minY: Math.min(b.minY, y),
+      maxY: Math.max(b.maxY, y),
+    }),
+    { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity },
+  );
+  const format = n => n.toFixed(2);
+  return (
+    "รูปปิดที่ " + (index + 1) + " (Layer: " + (entity.layer || "-") + ")" +
+    "\nX: " + format(range.minX) + " ถึง " + format(range.maxX) +
+    "\nY: " + format(range.minY) + " ถึง " + format(range.maxY)
+  );
+}
 
-  if (!looksLikeUtm) {
-    return {
-      type: "UNKNOWN",
-      zone: null,
-    };
+function validateDwgParcelCoordinates(parcels) {
+  const classified = parcels.map((parcel, index) => ({
+    ...parcel,
+    index,
+    coordinateType: classifyDwgCoordinates(parcel.ring),
+  }));
+  const invalid = classified.filter(p => p.coordinateType === "UNKNOWN");
+  const wgs = classified.filter(p => p.coordinateType === "WGS84");
+  const utm = classified.filter(p => p.coordinateType === "UTM");
+  if (!invalid.length && !(wgs.length && utm.length)) return;
+
+  const sample = invalid.length ? invalid[0] : wgs[0];
+  console.table(classified.map(p => ({
+    parcel: p.index + 1,
+    layer: p.entity.layer || "-",
+    mode: p.coordinateType,
+    firstX: p.ring[0][0],
+    firstY: p.ring[0][1],
+  })));
+
+  throw new Error(
+    "ตรวจพบ " + classified.length + " รูปปิด พิกัดไม่ตรงกันหรืออยู่นอกช่วงที่รองรับ" +
+    "\nUTM: " + utm.length + " | WGS84: " + wgs.length + " | ไม่ทราบ: " + invalid.length +
+    "\n" + describeDwgRing(sample) +
+    "\nตรวจสอบพิกัดและ Layer ใน CAD ก่อนนำเข้า"
+  );
+}
+
+async function detectDwgCoordinateMode(coordinates) {
+  const type = classifyDwgCoordinates(coordinates);
+
+  if (type !== "UTM") {
+    return { type, zone: null };
   }
 
   const zoneAnswer = await window.SRTAAppPopup.prompt(
@@ -2217,7 +2260,10 @@ function calculateClosedCadPolylineArea(entity) {
     const x2 = Number(end.x);
     const y2 = Number(end.y);
 
-    signedDoubleArea += x1 * y2 - x2 * y1;
+    // เลื่อนจุดกำเนิดเพื่อลดการสูญเสียความละเอียดของพิกัด UTM
+    const origin = vertices[0];
+    signedDoubleArea +=
+      (x1 - origin.x) * (y2 - origin.y) - (x2 - origin.x) * (y1 - origin.y);
 
     const bulge = Number(start.bulge || 0);
 
@@ -2256,6 +2302,35 @@ function getDwgEntityArea(entity) {
   return calculateClosedCadPolylineArea(entity);
 }
 
+// LibreDWG 0.7.7 อาจไม่คืนค่า isInPaperSpace แต่คืน BLOCK_RECORD
+// และ ownerBlockRecordSoftId จึงต้องแยก Model Space ก่อนอ่านรูปปิด
+function getDwgModelSpaceEntities(database) {
+  const entities = Array.isArray(database.entities) ? database.entities : [];
+  const records = database.tables?.BLOCK_RECORD?.entries;
+  const modelRecord = Array.isArray(records)
+    ? records.find(record => String(record.name).toUpperCase() === "*MODEL_SPACE")
+    : null;
+
+  // รายการ entities ของ Model Space ไม่รวมกรอบ Layout หรือ Block อื่น
+  if (Array.isArray(modelRecord?.entities)) {
+    return modelRecord.entities;
+  }
+
+  // กรณี reader คืนเฉพาะรายการรวม ให้ตรวจ owner จาก BLOCK_RECORD
+  if (modelRecord?.handle != null) {
+    const modelHandle = String(modelRecord.handle).toUpperCase();
+    const owned = entities.filter(entity => entity.ownerBlockRecordSoftId != null);
+    if (owned.length) {
+      return owned.filter(entity =>
+        String(entity.ownerBlockRecordSoftId).toUpperCase() === modelHandle
+      );
+    }
+  }
+
+  // รองรับ DWG รุ่นเดิมที่ไม่มีข้อมูล BLOCK_RECORD
+  return entities.filter(entity => !entity.isInPaperSpace);
+}
+
 async function readDwgAsGeoJSON(file) {
   const dwgLibrary = await loadDwgLibrary();
   const dwgReader = await getDwgReader();
@@ -2273,9 +2348,7 @@ async function readDwgAsGeoJSON(file) {
     }
 
     const database = dwgReader.convert(dwgPointer);
-    const entities = Array.isArray(database.entities)
-      ? database.entities
-      : [];
+    const entities = getDwgModelSpaceEntities(database);
 
     const closedPolylines = entities.filter(function (entity) {
       return (
@@ -2289,62 +2362,48 @@ async function readDwgAsGeoJSON(file) {
       throw new Error("ไม่พบ Closed Polyline ใน Model Space ของไฟล์ DWG");
     }
 
-    if (closedPolylines.length > 1) {
-      throw new Error(
-        "พบ Closed Polyline มากกว่า 1 แปลง กรุณาให้ไฟล์มีรูปแปลงเดียว",
-      );
-    }
-
-    const selectedPolyline = closedPolylines[0];
-    const originalDwgArea = getDwgEntityArea(selectedPolyline);
-
-    const cadCoordinates = extractClosedPolylineCoordinates(
-      selectedPolyline,
-    );
-
-    if (cadCoordinates.length < 4) {
-      throw new Error("Closed Polyline มีจุดไม่เพียงพอสำหรับสร้าง Polygon");
-    }
-
-    const coordinateMode = await detectDwgCoordinateMode(cadCoordinates);
-
-    if (coordinateMode.type === "CANCELLED") {
-      return null;
-    }
-
-    const wgs84Coordinates = convertDwgCoordinatesToWgs84(
-      cadCoordinates,
-      coordinateMode,
-    );
-
-    const feature = {
-      type: "Feature",
-      properties: {
-        name: file.name.replace(/\.dwg$/i, ""),
-        source: "DWG",
-        layer: selectedPolyline.layer || "",
-        official_area_sqm: originalDwgArea,
-        area_source: "DWG",
-      },
-      geometry: {
-        type: "Polygon",
-        coordinates: [wgs84Coordinates],
-      },
-    };
-
-    // ตรวจรูปทรงหลังแปลงพิกัดก่อนส่งเข้า Leaflet
-    if (typeof turf !== "undefined" && turf.kinks) {
-      const kinkResult = turf.kinks(feature);
-
-      if (kinkResult.features && kinkResult.features.length > 0) {
-        console.warn("DWG POLYGON HAS SELF INTERSECTIONS:", kinkResult);
+    const parcels = closedPolylines.map((entity, index) => {
+      const ring = extractClosedPolylineCoordinates(entity);
+      if (ring.length < 4 || !entity.vertices.every(isFiniteCadPoint)) {
+        throw new Error("พิกัดไม่สมบูรณ์ในรูปปิดลำดับที่ " + (index + 1));
       }
-    }
+      return { entity, ring };
+    });
 
-    return {
-      type: "FeatureCollection",
-      features: [feature],
-    };
+    // ทุกแปลงในไฟล์เดียวกันต้องใช้ระบบพิกัดเดียวกัน
+    validateDwgParcelCoordinates(parcels);
+    const mode = await detectDwgCoordinateMode(parcels.flatMap(p => p.ring));
+    if (mode.type === "CANCELLED") return null;
+
+    const baseName = file.name.replace(/\.dwg$/i, "");
+    const features = parcels.map(({ entity, ring }, index) => {
+      const number = index + 1;
+      const coordinates = convertDwgCoordinatesToWgs84(ring, mode);
+      // พิกัดองศาใช้พื้นที่จากแผนที่เท่านั้น
+      const area = mode.type === "UTM" ? getDwgEntityArea(entity) : null;
+      if (mode.type === "UTM" && area === null) {
+        throw new Error("คำนวณพื้นที่รูปปิดลำดับที่ " + number + " ไม่ได้");
+      }
+
+      const feature = {
+        type: "Feature",
+        properties: {
+          name: parcels.length === 1 ? baseName : baseName + " - แปลงที่ " + number,
+          source: "DWG",
+          layer: entity.layer || "",
+          official_area_sqm: area,
+          area_source: area === null ? "WEB_CALCULATED" : "DWG",
+        },
+        geometry: { type: "Polygon", coordinates: [coordinates] },
+      };
+
+      if (typeof turf !== "undefined" && turf.kinks?.(feature)?.features?.length) {
+        throw new Error("เส้นขอบตัดกันเองในรูปปิดลำดับที่ " + number);
+      }
+      return feature;
+    });
+
+    return { type: "FeatureCollection", features };
   } finally {
     if (dwgPointer) {
       try {
@@ -2436,8 +2495,10 @@ function addImportedGeoJSONToProject(geojson, sourceFileName, sourceFileInfo = n
       layer._documentFiles = {};
       layer._documentPaths = {};
 
-      drawnItems.addLayer(layer);
-      snapGuideLayers.addLayer(layer);
+      if (sourceExtension !== "dwg") {
+        drawnItems.addLayer(layer);
+        snapGuideLayers.addLayer(layer);
+      }
 
       bindAreaPopup(layer);
 
@@ -2463,6 +2524,14 @@ async function finishImportedLayers(importedLayers, fileTypeLabel) {
     return false;
   }
 
+  if (fileTypeLabel === "DWG") {
+    if (!(await saveDrawings(importedLayers))) return false;
+    for (const layer of importedLayers) {
+      drawnItems.addLayer(layer);
+      snapGuideLayers.addLayer(layer);
+    }
+  }
+
   const importedGroup = L.featureGroup(importedLayers);
 
   map.fitBounds(importedGroup.getBounds(), {
@@ -2472,7 +2541,7 @@ async function finishImportedLayers(importedLayers, fileTypeLabel) {
 
   updateAttributeTable();
 
-  await saveDrawings();
+  if (fileTypeLabel !== "DWG" && !(await saveDrawings())) return false;
 
   showAppPopup(
     "นำเข้า " +
@@ -2701,6 +2770,8 @@ if (importParcelButton && importParcelInput) {
       showAppPopup(
         "นำเข้าไฟล์ไม่สำเร็จ: " +
           (error && error.message ? error.message : "ไม่ทราบสาเหตุ"),
+        "นำเข้าไฟล์ไม่สำเร็จ",
+        "error",
       );
     }
   });
