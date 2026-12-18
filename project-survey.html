@@ -31,7 +31,7 @@
           <a href="./index.html" aria-label="แผนที่ GIS"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg><span>แผนที่ GIS</span></a>
           <a href="./reports.html" aria-label="รายงาน"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8m-8 4h6"/></svg><span>รายงาน</span></a>
           <a href="./settings.html" aria-label="ตั้งค่า"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/><circle cx="12" cy="12" r="8"/></svg><span>ตั้งค่าผู้ใช้งาน</span></a>
-        </nav>
+        <a href="./work.html"><span>ศูนย์ติดตามงาน</span></a></nav>
     </aside>
     <main class="content">
       <div class="page-title">
@@ -338,7 +338,7 @@
             </td>
             <td>${item.region || '<span class="muted-text">-</span>'}</td>
             <td>${item.province || '<span class="muted-text">-</span>'}</td>
-            <td>${item.station || '<span class="muted-text">-</span>'}</td>
+            <td>${item.station || '<span class="muted-text">-</span>'}<div class="muted-text" data-area-row="${item.id}"></div></td>
             <td>${formatDate(item.survey_date)}</td>
             <td>
               <span class="status-badge ${getStatusClass(item.status)}">
@@ -356,6 +356,8 @@
           </tr>
         `;
       });
+      const areas=new Map(data.map(p=>[String(p.id),p.area_name]));
+      table.querySelectorAll('[data-area-row]').forEach(n=>{const area=areas.get(n.dataset.areaRow);n.textContent=area?'พื้นที่: '+area:'';});
     }
 
     async function editProject(id) {

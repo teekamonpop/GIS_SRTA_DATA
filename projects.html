@@ -462,7 +462,7 @@
           <a href="./index.html" aria-label="แผนที่ GIS"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg><span>แผนที่ GIS</span></a>
           <a href="./reports.html" aria-label="รายงาน"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8m-8 4h6"/></svg><span>รายงาน</span></a>
           <a href="./settings.html" aria-label="ตั้งค่า"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/><circle cx="12" cy="12" r="8"/></svg><span>ตั้งค่าผู้ใช้งาน</span></a>
-        </nav>
+        <a href="./work.html"><span>ศูนย์ติดตามงาน</span></a></nav>
         <a class="logout" href="./login.html" aria-label="ออกจากระบบ"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5m-1-8h12m-4-4 4 4-4 4"/></svg><span>ออกจากระบบ</span></a>
       </aside>
 
@@ -647,7 +647,8 @@
         document.getElementById("projectDetail").innerHTML = `
     <div class="detail-row"><b>ชื่อโครงการ</b><span>${project.project_name || "-"}</span></div>
     <div class="detail-row"><b>จังหวัด</b><span>${project.province || "-"}</span></div>
-    <div class="detail-row"><b>สถานี / พื้นที่</b><span>${project.station || "-"}</span></div>
+    <div class="detail-row"><b>สถานีรถไฟ / ที่หยุดรถ</b><span>${project.station || "-"}</span></div>
+    <div class="detail-row"><b>พื้นที่</b><span id="projectAreaName"></span></div>
     <div class="detail-row"><b>ภาค</b><span>${project.region || "-"}</span></div>
     <div class="detail-row"><b>สถานะ</b><span>${project.status || "-"}</span></div>
     <div class="detail-row"><b>ผู้รับผิดชอบ</b><span>${project.owner || "-"}</span></div>
@@ -660,6 +661,7 @@
       ตีแปลง / แก้ไขแปลง
     </a>
   `;
+        document.getElementById("projectAreaName").textContent=project.area_name||"-";
       }
 
       async function openParcelDocument(filePath) {
