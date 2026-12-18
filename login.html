@@ -556,7 +556,7 @@ const SUPABASE_KEY =
           return;
         }
 
-        const { error } =
+        const { data, error } =
           await supabaseClient.auth.signInWithPassword({
             email: email,
             password: password
@@ -567,6 +567,11 @@ const SUPABASE_KEY =
           return;
         }
 
+        if (data.user?.id !== '6b51d341-f6f9-4e10-bee6-2ca70fbc510a') {
+          await supabaseClient.auth.signOut();
+          message.textContent = 'บัญชีนี้ยังไม่ได้รับอนุญาตให้ใช้งานระบบ';
+          return;
+        }
         window.location.href = './dashboard.html';
       }
     );

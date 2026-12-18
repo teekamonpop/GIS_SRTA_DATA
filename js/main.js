@@ -375,9 +375,9 @@ const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 // ====================
 
 async function requireLogin() {
-  const { data } = await supabase.auth.getSession();
+  const { data } = await supabase.auth.getUser();
 
-  if (!data.session) {
+  if (data.user?.id !== "6b51d341-f6f9-4e10-bee6-2ca70fbc510a") {
     window.location.href = "./login.html";
   }
 }
