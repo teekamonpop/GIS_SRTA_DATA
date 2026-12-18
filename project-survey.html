@@ -3,633 +3,56 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Project Survey</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/popup.css" />
-
-  <style>
-    :root {
-      --primary: #8b0000;
-      --primary-dark: #650000;
-      --primary-soft: #fdf2f2;
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
-      --shadow-soft: 0 8px 22px rgba(15, 23, 42, 0.06);
-      --radius-xl: 24px;
-      --radius-lg: 18px;
-      --radius-md: 14px;
-      --radius-sm: 10px;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    html,
-    body {
-      margin: 0;
-      padding: 0;
-      font-family: "Sarabun", Arial, Tahoma, sans-serif;
-      color: var(--text);
-      background:
-        radial-gradient(circle at top left, rgba(139, 0, 0, 0.08), transparent 28%),
-        linear-gradient(180deg, #f8fafc 0%, #f2f4f7 100%);
-    }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    .page-shell {
-      min-height: 100vh;
-    }
-
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 18px 28px;
-      background: linear-gradient(135deg, #8b0000, #aa1212);
-      color: #ffffff;
-      box-shadow: 0 10px 22px rgba(139, 0, 0, 0.18);
-    }
-
-    .brand {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .brand h1 {
-      margin: 0;
-      font-size: 26px;
-      line-height: 1.1;
-      font-weight: 800;
-      letter-spacing: 0.2px;
-    }
-
-    .brand p {
-      margin: 0;
-      color: rgba(255, 255, 255, 0.86);
-      font-size: 14px;
-      font-weight: 500;
-    }
-
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .ghost-btn,
-    .primary-btn,
-    .secondary-btn,
-    .action-btn {
-      border: none;
-      cursor: pointer;
-      transition: 0.18s ease;
-      font-family: "Sarabun", Arial, Tahoma, sans-serif;
-      font-weight: 700;
-    }
-
-    .ghost-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 42px;
-      padding: 0 16px;
-      border-radius: 12px;
-      color: #ffffff;
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
-    }
-
-    .ghost-btn:hover {
-      background: rgba(255, 255, 255, 0.24);
-      transform: translateY(-1px);
-    }
-
-    .content {
-      max-width: 1600px;
-      margin: 0 auto;
-      padding: 24px;
-    }
-
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1.3fr 1fr;
-      gap: 20px;
-      margin-bottom: 20px;
-    }
-
-    .hero-card,
-    .stats-card,
-    .section-card {
-      background: rgba(255, 255, 255, 0.96);
-      border: 1px solid rgba(255, 255, 255, 0.8);
-      border-radius: var(--radius-xl);
-      box-shadow: var(--shadow);
-    }
-
-    .hero-card {
-      padding: 26px 28px;
-      background:
-        linear-gradient(135deg, rgba(139, 0, 0, 0.06), rgba(255, 255, 255, 0.96)),
-        rgba(255, 255, 255, 0.96);
-    }
-
-    .hero-card h2 {
-      margin: 0 0 8px;
-      font-size: 28px;
-      line-height: 1.15;
-      font-weight: 800;
-      color: #111827;
-    }
-
-    .hero-card p {
-      margin: 0;
-      font-size: 15px;
-      line-height: 1.7;
-      color: var(--muted);
-      max-width: 720px;
-    }
-
-    .hero-highlight {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 16px;
-      padding: 10px 14px;
-      border-radius: 999px;
-      color: var(--primary);
-      background: rgba(139, 0, 0, 0.08);
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .stats-wrap {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 14px;
-    }
-
-    .stats-card {
-      padding: 20px;
-    }
-
-    .stats-label {
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 10px;
-    }
-
-    .stats-value {
-      font-size: 32px;
-      font-weight: 800;
-      line-height: 1;
-      color: #111827;
-      margin-bottom: 8px;
-    }
-
-    .stats-sub {
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.6;
-    }
-
-    .section-card {
-      padding: 24px;
-      margin-bottom: 20px;
-    }
-
-    .section-head {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 18px;
-    }
-
-    .section-title {
-      margin: 0;
-      font-size: 22px;
-      font-weight: 800;
-      color: #111827;
-    }
-
-    .section-desc {
-      margin: 6px 0 0;
-      color: var(--muted);
-      font-size: 14px;
-      line-height: 1.6;
-    }
-
-    .count-pill {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 84px;
-      min-height: 38px;
-      padding: 0 14px;
-      border-radius: 999px;
-      color: var(--primary);
-      background: rgba(139, 0, 0, 0.08);
-      font-size: 14px;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 16px;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .field label {
-      font-size: 14px;
-      font-weight: 700;
-      color: #374151;
-    }
-
-    .field input,
-    .field select {
-      width: 100%;
-      min-height: 48px;
-      padding: 0 14px;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      background: #ffffff;
-      color: #111827;
-      font-size: 14px;
-      font-family: "Sarabun", Arial, Tahoma, sans-serif;
-      transition: 0.18s ease;
-      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.03);
-    }
-
-    .field input:focus,
-    .field select:focus {
-      outline: none;
-      border-color: rgba(139, 0, 0, 0.5);
-      box-shadow:
-        0 0 0 4px rgba(139, 0, 0, 0.08),
-        inset 0 1px 2px rgba(15, 23, 42, 0.03);
-    }
-
-    .field.span-2 {
-      grid-column: span 2;
-    }
-
-    .form-actions {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-top: 18px;
-      flex-wrap: wrap;
-    }
-
-    .primary-btn,
-    .secondary-btn {
-      min-height: 46px;
-      padding: 0 18px;
-      border-radius: 14px;
-      font-size: 14px;
-      box-shadow: var(--shadow-soft);
-    }
-
-    .primary-btn {
-      color: #ffffff;
-      background: linear-gradient(135deg, #8b0000, #a80c0c);
-    }
-
-    .primary-btn:hover {
-      transform: translateY(-1px);
-      background: linear-gradient(135deg, #730000, #940909);
-    }
-
-    .secondary-btn {
-      color: #7f1d1d;
-      background: #ffffff;
-      border: 1px solid rgba(139, 0, 0, 0.18);
-    }
-
-    .secondary-btn:hover {
-      color: #ffffff;
-      background: #8b0000;
-    }
-
-    .form-hint {
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.6;
-    }
-
-    .table-tools {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
-    }
-
-    .table-search {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex: 1;
-      min-width: 280px;
-    }
-
-    .search-box {
-      position: relative;
-      flex: 1;
-    }
-
-    .search-box input {
-      width: 100%;
-      min-height: 46px;
-      padding: 0 16px 0 44px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: #ffffff;
-      font-size: 14px;
-      font-family: "Sarabun", Arial, Tahoma, sans-serif;
-    }
-
-    .search-box::before {
-      content: "⌕";
-      position: absolute;
-      left: 16px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: #9ca3af;
-      font-size: 18px;
-      pointer-events: none;
-    }
-
-    .table-wrapper {
-      overflow: auto;
-      border: 1px solid #edf0f3;
-      border-radius: 18px;
-      background: #ffffff;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 1120px;
-    }
-
-    thead th {
-      position: sticky;
-      top: 0;
-      z-index: 1;
-      padding: 16px 14px;
-      text-align: left;
-      font-size: 13px;
-      font-weight: 800;
-      color: #374151;
-      background: linear-gradient(180deg, #f9fafb, #f3f4f6);
-      border-bottom: 1px solid #e5e7eb;
-      white-space: nowrap;
-    }
-
-    tbody td {
-      padding: 14px;
-      font-size: 14px;
-      color: #111827;
-      border-bottom: 1px solid #edf0f3;
-      vertical-align: middle;
-    }
-
-    tbody tr:nth-child(even) {
-      background: #fcfcfd;
-    }
-
-    tbody tr:hover {
-      background: #fff8f8;
-    }
-
-    .project-name {
-      font-weight: 700;
-      color: #111827;
-    }
-
-    .muted-text {
-      color: var(--muted);
-    }
-
-    .status-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 30px;
-      padding: 0 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-
-    .status-pending {
-      color: #8b5e00;
-      background: #fff7db;
-    }
-
-    .status-active {
-      color: #1d4ed8;
-      background: #e8f0ff;
-    }
-
-    .status-urgent {
-      color: #b91c1c;
-      background: #fee2e2;
-    }
-
-    .status-done {
-      color: #166534;
-      background: #dcfce7;
-    }
-
-    .actions-cell {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .action-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 34px;
-      padding: 0 12px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 800;
-      line-height: 1;
-      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
-    }
-
-    .edit-btn {
-      color: #ffffff;
-      background: #334155;
-    }
-
-    .edit-btn:hover {
-      background: #1f2937;
-      transform: translateY(-1px);
-    }
-
-    .map-btn {
-      color: #ffffff;
-      background: #8b0000;
-    }
-
-    .map-btn:hover {
-      background: #6f0000;
-      transform: translateY(-1px);
-    }
-
-    .delete-btn {
-      color: #ffffff;
-      background: #d12c2c;
-    }
-
-    .delete-btn:hover {
-      background: #b91c1c;
-      transform: translateY(-1px);
-    }
-
-    .empty-state {
-      padding: 28px 18px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 14px;
-      line-height: 1.8;
-    }
-
-    .empty-state strong {
-      display: block;
-      margin-bottom: 6px;
-      color: #374151;
-      font-size: 16px;
-    }
-
-    @media (max-width: 1200px) {
-      .hero-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .form-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-
-    @media (max-width: 768px) {
-      .topbar {
-        padding: 16px;
-        flex-direction: column;
-        align-items: flex-start;
-      }
-
-      .brand h1 {
-        font-size: 24px;
-      }
-
-      .content {
-        padding: 16px;
-      }
-
-      .section-card,
-      .hero-card,
-      .stats-card {
-        border-radius: 20px;
-      }
-
-      .form-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .field.span-2 {
-        grid-column: span 1;
-      }
-
-      .table-tools {
-        flex-direction: column;
-        align-items: stretch;
-      }
-
-      .table-search {
-        min-width: 100%;
-      }
-    }
-  </style>
+  <title>จัดการโครงการ | ระบบภูมิสารสนเทศเพื่อการจัดการข้อมูลที่ดิน</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./css/survey-theme.css" />
+    <link rel="stylesheet" href="./css/project-survey.css" />
+    <link rel="stylesheet" href="./css/popup.css" />
 </head>
-<body>
-  <div class="page-shell">
-    <header class="topbar">
-      <div class="brand">
-        <h1>Project Survey</h1>
-        <p>จัดการโครงการสำรวจ เลือกแก้ไข ตีแปลง และติดตามสถานะได้ในหน้าเดียว</p>
-      </div>
-
-      <div class="topbar-actions">
-        <a class="ghost-btn" href="./dashboard.html">กลับ Dashboard</a>
-      </div>
-    </header>
-
-    <main class="content">
-      <section class="hero-grid">
-        <div class="hero-card">
-          <h2>บริหารโครงการสำรวจให้เป็นระเบียบมากขึ้น</h2>
-          <p>
-            เพิ่มโครงการใหม่ แก้ไขข้อมูลเดิม และเข้าสู่หน้าแผนที่เพื่อตีแปลงได้ทันที
-            พร้อมแสดงรายการทั้งหมดในตารางเดียว ช่วยให้ค้นหาและตรวจสอบงานได้สะดวกขึ้น
-          </p>
-          <div class="hero-highlight">ระบบนี้เชื่อมกับฐานข้อมูลโครงการสำรวจโดยตรง</div>
+<body class="survey-page project-page">
+  <header class="app-header">
+      <div class="identity">
+        <div class="logo-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/><circle cx="12" cy="12" r="1"/></svg></div>
+        <div>
+          <div class="app-name">ระบบภูมิสารสนเทศเพื่อการจัดการข้อมูลที่ดิน</div>
+          <div class="app-subtitle">Land Information Management GIS</div>
         </div>
-
-        <div class="stats-wrap">
-          <div class="stats-card">
-            <div class="stats-label">จำนวนโครงการทั้งหมด</div>
-            <div class="stats-value" id="totalProjectsValue">0</div>
-            <div class="stats-sub">อัปเดตอัตโนมัติจากรายการโครงการปัจจุบัน</div>
-          </div>
-
-          <div class="stats-card">
-            <div class="stats-label">โครงการที่เสร็จสิ้น</div>
-            <div class="stats-value" id="doneProjectsValue">0</div>
-            <div class="stats-sub">นับจากสถานะ “เสร็จสิ้น” ของโครงการทั้งหมด</div>
-          </div>
+      </div>
+      <div class="header-actions"><a class="header-link" href="./dashboard.html"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/><rect x="14" y="14" width="7" height="7" rx="1.3"/></svg> ภาพรวมโครงการ</a></div>
+    </header>
+  <div class="project-layout">
+    <aside class="survey-sidebar" aria-label="เมนูระบบ">
+      <div class="side-label">พื้นที่ทำงาน</div>
+      <nav class="survey-menu">
+        <a href="./dashboard.html" aria-label="ภาพรวมโครงการ"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/><rect x="14" y="14" width="7" height="7" rx="1.3"/></svg><span>ภาพรวมโครงการ</span></a>
+        <a href="./project-survey.html" aria-label="จัดการโครงการ" class="active" aria-current="page"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>จัดการโครงการ</span></a>
+        <a href="./index.html" aria-label="แผนที่ GIS"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg><span>แผนที่ GIS</span></a>
+      </nav>
+    </aside>
+    <main class="content">
+      <div class="page-title">
+        <h1>จัดการโครงการสำรวจ</h1>
+        <p>เพิ่ม แก้ไข และเข้าสู่แผนที่เพื่อตีแปลง</p>
+      </div>
+      <section class="stats-wrap" aria-label="สรุปโครงการ">
+        <div class="stats-card">
+          <div class="stats-head"><div class="stats-label">จำนวนโครงการทั้งหมด</div><div class="stats-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div></div>
+          <div class="stats-value" id="totalProjectsValue">0</div>
+        </div>
+        <div class="stats-card">
+          <div class="stats-head"><div class="stats-label">โครงการที่เสร็จสิ้น</div><div class="stats-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></div></div>
+          <div class="stats-value" id="doneProjectsValue">0</div>
         </div>
       </section>
 
       <section class="section-card">
         <div class="section-head">
           <div>
-            <h3 class="section-title">เพิ่มหรือแก้ไขโครงการสำรวจ</h3>
+            <h3 class="section-title"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg> เพิ่มหรือแก้ไขโครงการสำรวจ</h3>
             <p class="section-desc">
-              กรอกข้อมูลให้ครบก่อนบันทึก หากต้องการแก้ไขโครงการเดิม ให้กดปุ่ม “แก้ไข” จากตารางด้านล่าง
+              กรอกข้อมูลโครงการ หรือเลือกแก้ไขจากรายการด้านล่าง
             </p>
           </div>
         </div>
@@ -689,15 +112,14 @@
         <div class="form-actions">
           <button id="saveButton" class="primary-btn" type="button" onclick="saveProject()">บันทึกโครงการ</button>
           <button class="secondary-btn" type="button" onclick="clearForm()">ล้างข้อมูล</button>
-          <div class="form-hint">เมื่อบันทึกแล้ว โครงการจะแสดงในตารางด้านล่างทันที</div>
         </div>
       </section>
 
       <section class="section-card">
         <div class="section-head">
           <div>
-            <h3 class="section-title">รายการโครงการ</h3>
-            <p class="section-desc">ค้นหาโครงการจากชื่อ พื้นที่ จังหวัด หรือผู้รับผิดชอบ และเข้าสู่หน้าแผนที่เพื่อตีแปลงได้ทันที</p>
+            <h3 class="section-title"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> รายการโครงการ</h3>
+            <p class="section-desc">เลือกโครงการเพื่อแก้ไขข้อมูลหรือตีแปลง</p>
           </div>
           <div class="count-pill" id="projectCountPill">0 รายการ</div>
         </div>
@@ -705,7 +127,8 @@
         <div class="table-tools">
           <div class="table-search">
             <div class="search-box">
-              <input id="projectSearch" type="text" placeholder="ค้นหาชื่อโครงการ จังหวัด สถานี หรือผู้รับผิดชอบ" />
+              <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+              <input aria-label="ค้นหาโครงการ" id="projectSearch" type="text" placeholder="ค้นหาชื่อโครงการ จังหวัด สถานี หรือผู้รับผิดชอบ" />
             </div>
           </div>
         </div>

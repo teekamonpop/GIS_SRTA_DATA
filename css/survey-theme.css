@@ -1,0 +1,61 @@
+/* Shared design tokens — Land Information Management GIS */
+:root {
+  --survey-brand: #852e3b;
+  --survey-brand-dark: #69212d;
+  --survey-brand-light: #f7edef;
+  --survey-ink: #283730;
+  --survey-muted: #65736b;
+  --survey-line: #e0e4dd;
+  --survey-surface: #eff1ec;
+  --survey-paper: #fff;
+  --survey-radius: 16px;
+  --survey-shadow: 0 3px 12px rgba(36, 53, 42, .045);
+  --survey-motion: 240ms cubic-bezier(.2, .75, .25, 1);
+  --survey-font: "IBM Plex Sans Thai", "Noto Sans Thai", "Sarabun", Tahoma, sans-serif;
+}
+.survey-page { font-family: var(--survey-font); color: var(--survey-ink); line-height: 1.6; background: var(--survey-surface); }
+.survey-page *, .survey-page *::before, .survey-page *::after { box-sizing: border-box; }
+.survey-page button, .survey-page input, .survey-page select, .survey-page textarea { font: inherit; }
+.survey-page a:focus-visible, .survey-page button:focus-visible, .survey-page input:focus-visible, .survey-page select:focus-visible {
+  outline: 2px solid #b36470;
+  outline-offset: 2px;
+}
+.survey-page .ui-icon { width: 19px; height: 19px; flex: 0 0 auto; vertical-align: middle; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+.survey-page .app-header {
+  min-height: 80px; padding: 16px 28px; display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  background: #fbfcf9; border-bottom: 1px solid var(--survey-line);
+}
+.survey-page .identity { min-width: 0; display: flex; align-items: center; gap: 14px; }
+.survey-page .logo-icon { display: grid; place-items: center; width: 45px; height: 45px; flex: 0 0 45px; border-radius: 13px; color: white; background: var(--survey-brand); box-shadow: 0 4px 12px #852e3b20; }
+.survey-page .logo-icon .ui-icon { width: 26px; height: 26px; }
+.survey-page .app-name { font-size: clamp(15px, 1.6vw, 20px); font-weight: 700; letter-spacing: -.02em; line-height: 1.45; }
+.survey-page .app-subtitle { font-size: 12px; color: var(--survey-muted); margin-top: 3px; }
+.survey-page .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.survey-page .header-link { color: var(--survey-muted); font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; transition: color var(--survey-motion); }
+.survey-page .header-link:hover { color: var(--survey-brand); }
+.survey-page .survey-sidebar { background: #f8f9f5; border-right: 1px solid var(--survey-line); padding: 24px 12px; display: flex; flex-direction: column; gap: 14px; }
+.survey-page .side-label { color: var(--survey-muted); font-size: 12px; padding: 0 11px; }
+.survey-page .survey-menu { display: grid; gap: 6px; }
+.survey-page .survey-menu a { display: flex; align-items: center; gap: 10px; padding: 11px 12px; min-height: 46px; border-radius: 10px; color: #53635a; text-decoration: none; font-size: 13px; font-weight: 500; transition: background var(--survey-motion), transform var(--survey-motion), color var(--survey-motion); }
+.survey-page .survey-menu a:hover { transform: translateX(3px); color: var(--survey-brand); background: #f1e9e9; }
+.survey-page .survey-menu a.active { background: #eee0e2; color: var(--survey-brand); font-weight: 700; }
+@media (max-width: 1250px) { .survey-page .survey-sidebar { padding: 20px 8px; } }
+@media (max-width: 960px) {
+  .survey-page .survey-sidebar { padding: 18px 6px; }
+  .survey-page .survey-menu a { justify-content: center; padding: 10px 6px; }
+  .survey-page .survey-menu span, .survey-page .side-label { display: none; }
+}
+@media (max-width: 700px) {
+  .survey-page .app-header { min-height: 70px; padding: 12px 14px; gap: 10px; }
+  .survey-page .app-name { font-size: 14px; }
+  .survey-page .app-subtitle { font-size: 11px; }
+  .survey-page .logo-icon { width: 39px; height: 39px; flex-basis: 39px; }
+  .survey-page .header-link { font-size: 12px; }
+  .survey-page .survey-sidebar { padding: 6px 10px; border-right: 0; border-bottom: 1px solid var(--survey-line); }
+  .survey-page .survey-menu { display: flex; gap: 4px; flex-wrap: wrap; }
+  .survey-page .survey-menu a { padding: 8px 10px; min-height: 40px; }
+  .survey-page .survey-menu span { display: inline; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .survey-page *, .survey-page *::before, .survey-page *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; }
+}
