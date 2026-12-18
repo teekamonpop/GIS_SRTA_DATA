@@ -20,16 +20,18 @@
           <div class="app-subtitle">Land Information Management GIS</div>
         </div>
       </div>
-      <div class="header-actions"><a class="header-link" href="./dashboard.html"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/><rect x="14" y="14" width="7" height="7" rx="1.3"/></svg> ภาพรวมโครงการ</a></div>
+      <div class="header-actions"><a class="header-link" href="./projects.html"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/><rect x="14" y="14" width="7" height="7" rx="1.3"/></svg> ภาพรวมโครงการ</a></div>
     </header>
   <div class="project-layout">
     <aside class="survey-sidebar" aria-label="เมนูระบบ">
       <div class="side-label">พื้นที่ทำงาน</div>
-      <nav class="survey-menu">
-        <a href="./dashboard.html" aria-label="ภาพรวมโครงการ"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/><rect x="14" y="14" width="7" height="7" rx="1.3"/></svg><span>ภาพรวมโครงการ</span></a>
-        <a href="./project-survey.html" aria-label="จัดการโครงการ" class="active" aria-current="page"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>จัดการโครงการ</span></a>
-        <a href="./index.html" aria-label="แผนที่ GIS"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg><span>แผนที่ GIS</span></a>
-      </nav>
+              <nav class="survey-menu">
+          <a href="./dashboard.html" aria-label="ภาพรวม"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/><rect x="14" y="14" width="7" height="7" rx="1.3"/></svg><span>ภาพรวม</span></a>
+          <a href="./projects.html" class="active" aria-current="page" aria-label="จัดการโครงการ"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>จัดการโครงการ</span></a>
+          <a href="./index.html" aria-label="แผนที่ GIS"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg><span>แผนที่ GIS</span></a>
+          <a href="./reports.html" aria-label="รายงาน"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8m-8 4h6"/></svg><span>รายงาน</span></a>
+          <a href="./settings.html" aria-label="ตั้งค่า"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/><circle cx="12" cy="12" r="8"/></svg><span>ตั้งค่าผู้ใช้งาน</span></a>
+        </nav>
     </aside>
     <main class="content">
       <div class="page-title">
@@ -65,12 +67,14 @@
 
           <div class="field">
             <label for="province">จังหวัด</label>
-            <input id="province" placeholder="เช่น กรุงเทพมหานคร" />
+            <select id="province"><option value="">เลือกจังหวัด</option><option value="กระบี่">กระบี่</option><option value="กรุงเทพมหานคร">กรุงเทพมหานคร</option><option value="กาญจนบุรี">กาญจนบุรี</option><option value="กาฬสินธุ์">กาฬสินธุ์</option><option value="กำแพงเพชร">กำแพงเพชร</option><option value="ขอนแก่น">ขอนแก่น</option><option value="จันทบุรี">จันทบุรี</option><option value="ฉะเชิงเทรา">ฉะเชิงเทรา</option><option value="ชลบุรี">ชลบุรี</option><option value="ชัยนาท">ชัยนาท</option><option value="ชัยภูมิ">ชัยภูมิ</option><option value="ชุมพร">ชุมพร</option><option value="เชียงราย">เชียงราย</option><option value="เชียงใหม่">เชียงใหม่</option><option value="ตรัง">ตรัง</option><option value="ตราด">ตราด</option><option value="ตาก">ตาก</option><option value="นครนายก">นครนายก</option><option value="นครปฐม">นครปฐม</option><option value="นครพนม">นครพนม</option><option value="นครราชสีมา">นครราชสีมา</option><option value="นครศรีธรรมราช">นครศรีธรรมราช</option><option value="นครสวรรค์">นครสวรรค์</option><option value="นนทบุรี">นนทบุรี</option><option value="นราธิวาส">นราธิวาส</option><option value="น่าน">น่าน</option><option value="บึงกาฬ">บึงกาฬ</option><option value="บุรีรัมย์">บุรีรัมย์</option><option value="ปทุมธานี">ปทุมธานี</option><option value="ประจวบคีรีขันธ์">ประจวบคีรีขันธ์</option><option value="ปราจีนบุรี">ปราจีนบุรี</option><option value="ปัตตานี">ปัตตานี</option><option value="พระนครศรีอยุธยา">พระนครศรีอยุธยา</option><option value="พะเยา">พะเยา</option><option value="พังงา">พังงา</option><option value="พัทลุง">พัทลุง</option><option value="พิจิตร">พิจิตร</option><option value="พิษณุโลก">พิษณุโลก</option><option value="เพชรบุรี">เพชรบุรี</option><option value="เพชรบูรณ์">เพชรบูรณ์</option><option value="แพร่">แพร่</option><option value="ภูเก็ต">ภูเก็ต</option><option value="มหาสารคาม">มหาสารคาม</option><option value="มุกดาหาร">มุกดาหาร</option><option value="แม่ฮ่องสอน">แม่ฮ่องสอน</option><option value="ยโสธร">ยโสธร</option><option value="ยะลา">ยะลา</option><option value="ร้อยเอ็ด">ร้อยเอ็ด</option><option value="ระนอง">ระนอง</option><option value="ระยอง">ระยอง</option><option value="ราชบุรี">ราชบุรี</option><option value="ลพบุรี">ลพบุรี</option><option value="ลำปาง">ลำปาง</option><option value="ลำพูน">ลำพูน</option><option value="เลย">เลย</option><option value="ศรีสะเกษ">ศรีสะเกษ</option><option value="สกลนคร">สกลนคร</option><option value="สงขลา">สงขลา</option><option value="สตูล">สตูล</option><option value="สมุทรปราการ">สมุทรปราการ</option><option value="สมุทรสงคราม">สมุทรสงคราม</option><option value="สมุทรสาคร">สมุทรสาคร</option><option value="สระแก้ว">สระแก้ว</option><option value="สระบุรี">สระบุรี</option><option value="สิงห์บุรี">สิงห์บุรี</option><option value="สุโขทัย">สุโขทัย</option><option value="สุพรรณบุรี">สุพรรณบุรี</option><option value="สุราษฎร์ธานี">สุราษฎร์ธานี</option><option value="สุรินทร์">สุรินทร์</option><option value="หนองคาย">หนองคาย</option><option value="หนองบัวลำภู">หนองบัวลำภู</option><option value="อ่างทอง">อ่างทอง</option><option value="อำนาจเจริญ">อำนาจเจริญ</option><option value="อุดรธานี">อุดรธานี</option><option value="อุตรดิตถ์">อุตรดิตถ์</option><option value="อุทัยธานี">อุทัยธานี</option><option value="อุบลราชธานี">อุบลราชธานี</option></select>
           </div>
 
           <div class="field">
-            <label for="station">สถานี / พื้นที่</label>
-            <input id="station" placeholder="เช่น สถานีแม่น้ำ" />
+            <label for="station">สถานีรถไฟ / ที่หยุดรถ</label>
+            <select id="station"><option value="">ไม่ระบุสถานี</option></select>
+          </div>
+          <div class="field"><label for="areaName">พื้นที่</label><input id="areaName" placeholder="ระบุชื่อพื้นที่หรือย่าน" />
           </div>
 
           <div class="field">
@@ -95,7 +99,7 @@
 
           <div class="field">
             <label for="owner">ผู้รับผิดชอบ</label>
-            <input id="owner" placeholder="เช่น กมลภพ" />
+            <input id="owner" list="ownerOptions" autocomplete="off" placeholder="เลือกรายชื่อเดิม หรือระบุชื่อใหม่" /><datalist id="ownerOptions"></datalist>
           </div>
 
           <div class="field">
@@ -172,12 +176,26 @@
 
     let editId = null;
     let allProjects = [];
+    let railwayStations=[];
+    const normalizeProvince=s=>String(s||'').replace(/^จังหวัด|^จ\./,'').replace(/\s/g,'').replace(/^กรุงเทพฯ?$|^กทม\.?$/,'กรุงเทพมหานคร');
+    function refreshChoices(preserve=true){
+      const province=document.getElementById('province').value, select=document.getElementById('station'), current=preserve?select.value:'';
+      const list=railwayStations.filter(p=>!province||normalizeProvince(p.province)===normalizeProvince(province));
+      select.replaceChildren(new Option('ไม่ระบุสถานี',''));
+      for(const name of [...new Set(list.map(p=>p.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'th')))select.add(new Option(name,name));
+      if(current && ![...select.options].some(o=>o.value===current))select.add(new Option(current+' (ข้อมูลเดิม)',current));
+      select.value=current;
+      document.getElementById('ownerOptions').replaceChildren(...[...new Set(allProjects.map(p=>p.owner).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'th')).map(v=>new Option(v,v)));
+    }
+    document.getElementById('province').addEventListener('change',()=>refreshChoices(false));
+    fetch('./data/railway-stations.json').then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(data=>{railwayStations=data;refreshChoices()}).catch(e=>{console.error(e);document.getElementById('station').options[0].text='โหลดรายชื่อสถานีไม่สำเร็จ / ไม่ระบุ';});
 
     function getFormData() {
       return {
         project_name: document.getElementById('projectName').value.trim(),
         province: document.getElementById('province').value.trim(),
         station: document.getElementById('station').value.trim(),
+        area_name: document.getElementById('areaName').value.trim(),
         region: document.getElementById('region').value,
         status: document.getElementById('projectStatus').value,
         owner: document.getElementById('owner').value.trim(),
@@ -191,7 +209,9 @@
 
       document.getElementById('projectName').value = '';
       document.getElementById('province').value = '';
+      refreshChoices();
       document.getElementById('station').value = '';
+      document.getElementById('areaName').value = '';
       document.getElementById('region').value = 'ภาคเหนือ';
       document.getElementById('projectStatus').value = 'รอดำเนินการ';
       document.getElementById('owner').value = '';
@@ -287,6 +307,7 @@
       }
 
       allProjects = data || [];
+      refreshChoices();
       renderTable(allProjects);
       updateSummary(allProjects);
     }
@@ -353,8 +374,14 @@
       editId = id;
 
       document.getElementById('projectName').value = data.project_name || '';
-      document.getElementById('province').value = data.province || '';
-      document.getElementById('station').value = data.station || '';
+      const provinceSelect=document.getElementById('province');
+      if(data.province && ![...provinceSelect.options].some(o=>o.value===data.province)) provinceSelect.add(new Option(data.province+' (ข้อมูลเดิม)',data.province));
+      provinceSelect.value = data.province || '';
+      refreshChoices();
+      const stationSelect=document.getElementById('station');
+      if(data.station && ![...stationSelect.options].some(o=>o.value===data.station))stationSelect.add(new Option(data.station+' (ข้อมูลเดิม)',data.station));
+      stationSelect.value=data.station||'';
+      document.getElementById('areaName').value=data.area_name||'';
       document.getElementById('region').value = data.region || 'ภาคเหนือ';
       document.getElementById('projectStatus').value = data.status || 'รอดำเนินการ';
       document.getElementById('owner').value = data.owner || '';
@@ -408,6 +435,7 @@
           item.project_name,
           item.province,
           item.station,
+          item.area_name,
           item.owner,
           item.region,
           item.status,

@@ -1,0 +1,24 @@
+<!doctype html><html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ตั้งค่าผู้ใช้งาน | SRT ASSET GIS</title><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="./css/overview.css"></head><body data-page="settings">    <header class="app-header">
+      <div class="identity">
+        <div class="logo-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/><circle cx="12" cy="12" r="1"/></svg></div>
+        <div>
+          <div class="app-name">ระบบภูมิสารสนเทศเพื่อการจัดการข้อมูลที่ดิน</div>
+          <div class="app-subtitle">Land Information Management GIS</div>
+        </div>
+      </div>
+      <a class="header-link" href="./index.html"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg> เปิดแผนที่ GIS</a>
+    </header><div class="layout"><aside class="sidebar">        <nav class="menu">
+          <a href="./dashboard.html" aria-label="ภาพรวม"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/><rect x="14" y="14" width="7" height="7" rx="1.3"/></svg><span>ภาพรวม</span></a>
+          <a href="./projects.html" aria-label="จัดการโครงการ"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>จัดการโครงการ</span></a>
+          <a href="./index.html" aria-label="แผนที่ GIS"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg><span>แผนที่ GIS</span></a>
+          <a href="./reports.html" aria-label="รายงาน"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8m-8 4h6"/></svg><span>รายงาน</span></a>
+          <a href="./settings.html" class="active" aria-current="page" aria-label="ตั้งค่า"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/><circle cx="12" cy="12" r="8"/></svg><span>ตั้งค่าผู้ใช้งาน</span></a>
+        </nav><button class="logout" id="logout">ออกจากระบบ</button></aside><main class="main"><div class="top"><div><h1>ตั้งค่าผู้ใช้งาน</h1><p class="muted">จัดการข้อมูลบัญชีของคุณ</p></div></div><section class="card"><h2>บัญชีผู้ใช้งาน</h2><p id="email" class="muted">กำลังตรวจสอบบัญชี…</p><div style="padding:16px;border:1px solid var(--line);border-radius:12px;margin:16px 0"><label>ระดับสิทธิ์การใช้งาน</label><h2 id="accessRole" style="color:var(--brand)">กำลังตรวจสอบ…</h2><p id="accessTeam" class="muted"></p><p class="muted">กำหนดโดยผู้ดูแลระบบ ไม่สามารถแก้ไขด้วยตนเอง</p></div><form id="profile"><label for="name">ชื่อที่แสดง</label><input id="name" maxlength="100" required><label for="position">ตำแหน่ง</label><input id="position" maxlength="100"><p style="margin-top:16px"><button class="btn" disabled>บันทึกข้อมูล</button></p></form></section><section class="card" style="margin-top:18px"><h2>เปลี่ยนรหัสผ่าน</h2><form id="passwordForm"><label for="password">รหัสผ่านใหม่ (อย่างน้อย 8 ตัว)</label><input id="password" type="password" minlength="8" autocomplete="new-password" required><label for="confirm">ยืนยันรหัสผ่าน</label><input id="confirm" type="password" minlength="8" autocomplete="new-password" required><p style="margin-top:16px"><button class="btn" disabled>เปลี่ยนรหัสผ่าน</button></p></form></section><p id="notice" class="notice" role="status"></p></main></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>      const SUPABASE_URL = "https://fuvnqxiwiniigabzaejg.supabase.co";
+
+      const SUPABASE_KEY =
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ1dm5xeGl3aW5paWdhYnphZWpnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkzMjMxNjEsImV4cCI6MjA5NDg5OTE2MX0.7AECH9EkMjGHFZYh6SIrpVo1ulWrf_SK5Ui-AYpCdNg";
+
+      const supabaseClient = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY,
+      );</script><script src="./js/overview.js"></script></body></html>
