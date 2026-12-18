@@ -2,12 +2,13 @@
 <html lang="th">
   <head>
     <meta charset="UTF-8" />
-    <title>Dashboard | SRTA GIS</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ภาพรวมงานสำรวจ | ระบบภูมิสารสนเทศเพื่อการจัดการข้อมูลที่ดิน</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <link
@@ -16,791 +17,365 @@
     />
 
     <style>
-      * {
-        box-sizing: border-box;
+      /* ===== Theme ===== */
+      :root {
+        --brand: #852e3b;
+        --brand-dark: #69212d;
+        --brand-light: #f7edef;
+        --ink: #283730;
+        --muted: #65736b;
+        --line: #e0e4dd;
+        --surface: #eff1ec;
+        --paper: #ffffff;
+        --radius: 16px;
+        --shadow: 0 3px 12px rgba(36, 53, 42, .045);
+        --motion: 240ms cubic-bezier(.2, .75, .25, 1);
+        --workspace-height: clamp(540px, 65vh, 740px);
       }
+
+      * { box-sizing: border-box; }
       body {
         margin: 0;
-        font-family: "Sarabun", Arial, Tahoma, sans-serif;
-        background: #f5f6f8;
-        color: #111827;
+        font-family: "IBM Plex Sans Thai", "Noto Sans Thai", "Sarabun", Tahoma, sans-serif;
+        color: var(--ink);
+        background: var(--surface);
+        line-height: 1.6;
+        font-size: 15px;
       }
-      .layout {
-        display: grid;
-        grid-template-columns: 230px 1fr;
-        min-height: 100vh;
+
+      button, input, select, textarea { font: inherit; }
+      a, button, input { -webkit-tap-highlight-color: transparent; }
+      a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
+        outline: 2px solid #b36470;
+        outline-offset: 3px;
       }
-      .sidebar {
-        background: #fff;
-        border-right: 1px solid #eee;
-        padding: 24px 18px;
-        position: relative;
+
+      .ui-icon {
+        width: 19px;
+        height: 19px;
+        flex: 0 0 auto;
+        vertical-align: middle;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.65;
+        stroke-linecap: round;
+        stroke-linejoin: round;
       }
-      .logo {
+
+      /* ===== Header and navigation ===== */
+      .app-header {
+        min-height: 80px;
+        padding: 16px 28px;
         display: flex;
-        gap: 12px;
         align-items: center;
-        margin-bottom: 32px;
+        justify-content: space-between;
+        gap: 20px;
+        background: #fbfcf9;
+        border-bottom: 1px solid var(--line);
       }
+      .identity { min-width: 0; display: flex; gap: 14px; align-items: center; }
       .logo-icon {
-        font-size: 32px;
-        color: #8b0000;
-      }
-      .logo b {
-        font-size: 23px;
-      }
-      .logo span {
-        font-size: 13px;
-        color: #6b7280;
-      }
-      .menu a {
-        display: flex;
-        gap: 12px;
-        align-items: center;
-        padding: 14px 16px;
-        margin-bottom: 8px;
-        border-radius: 10px;
-        text-decoration: none;
-        color: #111827;
-        font-weight: 700;
-      }
-      .menu a.active,
-      .menu a:hover {
-        background: #8b0000;
+        display: grid;
+        place-items: center;
+        width: 45px;
+        height: 45px;
+        flex: 0 0 45px;
+        border-radius: 13px;
         color: white;
+        background: var(--brand);
+        box-shadow: 0 4px 12px #852e3b20;
       }
-      .logout {
-        position: absolute;
-        bottom: 24px;
-        left: 18px;
-        right: 18px;
-        background: #8b0000;
-        color: white;
-        padding: 14px;
-        border-radius: 12px;
-        text-align: center;
-        text-decoration: none;
-        font-weight: 800;
-      }
+      .logo-icon .ui-icon { width: 26px; height: 26px; }
+      .app-name { font-size: clamp(15px, 1.6vw, 20px); font-weight: 700; letter-spacing: -.02em; line-height: 1.45; }
+      .app-subtitle { font-size: 12px; color: var(--muted); margin-top: 3px; }
+      .header-link { color: var(--muted); font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+      .header-link:hover { color: var(--brand); }
 
-      .main {
-        padding: 22px;
-      }
-      .topbar {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 18px;
-      }
-      .topbar h1 {
-        margin: 0;
-        font-size: 28px;
-      }
-      .topbar p {
-        margin: 6px 0 0;
-        color: #6b7280;
-      }
-      .btn {
-        background: #8b0000;
-        color: white;
-        text-decoration: none;
-        border: none;
-        border-radius: 10px;
-        padding: 12px 16px;
-        font-weight: 800;
-        cursor: pointer;
-      }
-
-      .kpi {
-        display: grid;
-        grid-template-columns: repeat(5, 1fr);
-        gap: 14px;
-        margin-bottom: 18px;
-      }
-      .card {
-        background: white;
-        border: 1px solid #eee;
-        border-radius: 16px;
-        padding: 16px;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
-      }
-      .kpi .card {
-        display: flex;
-        gap: 14px;
-        align-items: center;
-      }
-      .ico {
-        width: 52px;
-        height: 52px;
-        border-radius: 14px;
-        background: #fff0f0;
-        color: #8b0000;
+      .layout { display: grid; grid-template-columns: 195px minmax(0, 1fr); min-height: calc(100vh - 80px); }
+      .sidebar { background: #f8f9f5; border-right: 1px solid var(--line); padding: 24px 12px; display: flex; flex-direction: column; gap: 14px; }
+      .menu { display: grid; gap: 6px; }
+      .side-label { color: var(--muted); padding: 0 11px; font-size: 12px; }
+      .menu a, .logout {
         display: flex;
         align-items: center;
-        justify-content: center;
-        font-size: 26px;
-      }
-      .card small {
-        color: #6b7280;
-        font-weight: 700;
-      }
-      .card b {
-        display: block;
-        font-size: 26px;
-        margin-top: 5px;
-        color: #8b0000;
-      }
-
-      .workspace {
-        display: grid;
-        grid-template-columns: 360px 1fr;
-        gap: 18px;
-        margin-bottom: 18px;
-      }
-      .project-list {
-        height: 720px;
-        overflow-y: auto;
-        padding-right: 4px;
-      }
-      .project-item {
-        border: 1px solid #eee;
-        border-radius: 14px;
-        padding: 14px;
-        margin-bottom: 10px;
-        cursor: pointer;
-        background: white;
-      }
-      .project-item:hover,
-      .project-item.active {
-        border-color: #8b0000;
-        background: #fff5f5;
-      }
-      .project-item b {
-        font-size: 15px;
-      }
-      .project-item span {
-        display: block;
-        margin-top: 6px;
-        color: #6b7280;
-        font-size: 13px;
-      }
-      .badge {
-        display: inline-block !important;
-        width: auto;
-        margin-top: 8px;
-        padding: 5px 9px;
-        border-radius: 999px;
-        font-size: 12px !important;
-        font-weight: 800;
-      }
-      .done {
-        background: #dcfce7;
-        color: #15803d;
-      }
-      .doing {
-        background: #fef3c7;
-        color: #92400e;
-      }
-      .wait {
-        background: #fee2e2;
-        color: #991b1b;
-      }
-      .urgent {
-        background: #ede9fe;
-        color: #6d28d9;
-      }
-
-      #projectSearch {
-        width: 100%;
-        padding: 12px;
-        border: 1px solid #ddd;
-        border-radius: 12px;
-        margin-bottom: 14px;
-      }
-
-      .map-card {
-        padding: 16px;
-      }
-      .map-head {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 12px;
-      }
-      .map-head h2 {
-        margin: 0;
-        font-size: 20px;
-      }
-      #dashboardMap {
-        height: 720px;
-        border-radius: 14px;
-        overflow: hidden;
-        background: #ddd;
-      }
-
-      .detail-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 18px;
-      }
-      .detail-row {
-        display: grid;
-        grid-template-columns: 150px 1fr;
-        padding: 9px 0;
-        border-bottom: 1px solid #eee;
-        font-size: 14px;
-      }
-      .detail-row b {
-        color: #6b7280;
-      }
-      .empty {
-        color: #9ca3af;
-        padding: 22px;
-        text-align: center;
-      }
-
-      .project-list::-webkit-scrollbar {
-        width: 7px;
-      }
-      .project-list::-webkit-scrollbar-thumb {
-        background: #8b0000;
-        border-radius: 10px;
-      }
-
-      @media (max-width: 1200px) {
-        .layout {
-          grid-template-columns: 1fr;
-        }
-        .sidebar {
-          display: none;
-        }
-        .kpi {
-          grid-template-columns: repeat(2, 1fr);
-        }
-        .workspace,
-        .detail-grid {
-          grid-template-columns: 1fr;
-        }
-        .project-list {
-          height: 360px;
-        }
-      }
-
-      /* ===== FONT & READABILITY ONLY ===== */
-      button,
-      input,
-      select,
-      textarea {
-        font-family: "Sarabun", Arial, Tahoma, sans-serif;
-      }
-
-      .detail-grid .card h2 {
-        font-size: 20px;
-        font-weight: 700;
-      }
-
-      .detail-row {
-        font-size: 16px;
-        line-height: 1.55;
-      }
-
-      .detail-row b {
-        font-size: 16px;
-        font-weight: 600;
-      }
-
-      .detail-row span {
-        font-size: 16px;
-        font-weight: 500;
-        color: #111827;
-      }
-
-      .empty {
-        font-size: 15px;
-      }
-
-      /* ===== เอกสารแนบในรายละเอียดแปลง ===== */
-
-      .document-title {
-        margin-top: 18px;
-        padding: 12px 0 10px;
-
-        font-size: 17px;
-        font-weight: 700;
-        color: #8b0000;
-
-        border-bottom: 2px solid #8b0000;
-      }
-
-      .source-file-box {
-        margin-top: 16px;
-        margin-bottom: 10px;
-        padding: 14px;
-        border: 1px solid #f0dada;
-        border-radius: 14px;
-        background: linear-gradient(135deg, #fff7f7, #ffffff);
-      }
-
-      .source-file-title {
-        margin-bottom: 10px;
-        font-size: 17px;
-        font-weight: 700;
-        color: #8b0000;
-      }
-
-      .source-file-row {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        align-items: center;
-        gap: 12px;
-      }
-
-      .source-file-name {
-        min-width: 0;
-        color: #111827;
-        font-size: 15px;
-        font-weight: 600;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-
-      .source-file-meta {
-        margin-top: 4px;
-        color: #6b7280;
-        font-size: 13px;
-        font-weight: 500;
-      }
-
-      .source-file-download-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-width: 150px;
-        height: 38px;
-        padding: 0 14px;
-        color: #ffffff;
-        background: #8b0000;
-        border: 1px solid #8b0000;
-        border-radius: 10px;
-        font-family: "Sarabun", sans-serif;
-        font-size: 14px;
-        font-weight: 700;
-        cursor: pointer;
-        transition: 0.18s ease;
-        box-shadow: 0 4px 12px rgba(139, 0, 0, 0.18);
-      }
-
-      .source-file-download-btn:hover {
-        background: #650000;
-        transform: translateY(-1px);
-      }
-
-      .source-file-backfill-box {
-        margin-top: 16px;
-        padding: 14px;
-        border: 1px solid #f0dada;
-        border-radius: 14px;
-        background: #ffffff;
-      }
-
-      .source-file-backfill-title {
-        margin-bottom: 8px;
-        font-size: 16px;
-        font-weight: 800;
-        color: #8b0000;
-      }
-
-      .source-file-backfill-desc {
-        margin-bottom: 12px;
-        color: #6b7280;
-        font-size: 14px;
-        line-height: 1.6;
-      }
-
-      .source-file-backfill-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 40px;
-        padding: 0 16px;
-        color: #ffffff;
-        background: #8b0000;
-        border: 1px solid #8b0000;
-        border-radius: 10px;
-        font-family: "Sarabun", sans-serif;
-        font-size: 14px;
-        font-weight: 800;
-        cursor: pointer;
-        transition: 0.18s ease;
-      }
-
-      .source-file-backfill-btn:hover {
-        background: #650000;
-        transform: translateY(-1px);
-      }
-
-      .source-file-empty {
-        color: #9ca3af;
-        font-size: 14px;
-        line-height: 1.6;
-      }
-
-      @media (max-width: 700px) {
-        .source-file-row {
-          grid-template-columns: 1fr;
-        }
-
-        .source-file-download-btn {
-          width: 100%;
-        }
-      }
-
-      .document-row {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) 120px;
-        align-items: center;
-        gap: 14px;
-
+        gap: 10px;
+        padding: 11px 12px;
         min-height: 46px;
-        padding: 8px 0;
-
-        border-bottom: 1px solid #eeeeee;
-      }
-
-      .document-label {
-        font-size: 15px;
+        border-radius: 10px;
+        color: #53635a;
+        text-decoration: none;
         font-weight: 500;
-        color: #374151;
-        text-align: left;
+        font-size: 13px;
+        transition: background var(--motion), color var(--motion), transform var(--motion);
       }
+      .menu a:hover, .logout:hover { transform: translateX(3px); color: var(--brand); background: #f1e9e9; }
+      .menu a.active { background: #eee0e2; color: var(--brand); font-weight: 700; }
+      .logout { margin-top: auto; border-top: 1px solid var(--line); color: var(--brand); }
 
-      .document-empty {
-        font-size: 14px;
-        color: #9ca3af;
-        text-align: center;
-      }
-
-      .document-open-btn {
-        height: 36px;
-        padding: 0 14px;
-
-        font-family: "Sarabun", sans-serif;
-        font-size: 14px;
-        font-weight: 600;
-
-        color: #ffffff;
-        background: #8b0000;
-
-        border: none;
-        border-radius: 8px;
-        cursor: pointer;
-
-        box-shadow: 0 3px 10px rgba(139, 0, 0, 0.2);
-        transition: 0.18s ease;
-      }
-
-      .document-open-btn:hover {
-        background: #650000;
-        transform: translateY(-1px);
-      }
-
-      @media (max-width: 700px) {
-        .document-row {
-          grid-template-columns: 1fr;
-          gap: 6px;
-        }
-
-        .document-open-btn {
-          width: 100%;
-        }
-
-        .document-empty {
-          text-align: left;
-        }
-      }
-
-      /* ===== ปุ่มจัดการเอกสาร ===== */
-
-      .document-actions {
-        display: flex;
-        align-items: center;
-        justify-content: flex-end;
-        gap: 8px;
-      }
-
-      .document-add-btn,
-      .document-change-btn {
-        height: 36px;
-        min-width: 96px;
-        padding: 0 14px;
-
-        font-family: "Sarabun", sans-serif;
-        font-size: 14px;
-        font-weight: 600;
-
-        border-radius: 8px;
-        cursor: pointer;
-        transition: 0.18s ease;
-      }
-
-      /* ปุ่มเพิ่มไฟล์ */
-      .document-add-btn {
-        color: #8b0000;
-        background: #ffffff;
-        border: 1px solid #8b0000;
-      }
-
-      .document-add-btn:hover {
-        color: #ffffff;
-        background: #8b0000;
-        transform: translateY(-1px);
-      }
-
-      /* ปุ่มเปลี่ยนไฟล์ */
-      .document-change-btn {
-        color: #374151;
-        background: #f3f4f6;
-        border: 1px solid #d1d5db;
-      }
-
-      .document-change-btn:hover {
-        color: #ffffff;
-        background: #4b5563;
-        border-color: #4b5563;
-        transform: translateY(-1px);
-      }
-
-      /* ให้ปุ่มเปิดเอกสารกว้างเท่ากัน */
-      .document-open-btn {
-        min-width: 96px;
-      }
-
-      /* ปรับช่องด้านขวาให้รองรับ 2 ปุ่ม */
-      .document-row {
-        grid-template-columns: minmax(0, 1fr) auto;
-      }
-
-      @media (max-width: 700px) {
-        .document-actions {
-          width: 100%;
-        }
-
-        .document-open-btn,
-        .document-add-btn,
-        .document-change-btn {
-          flex: 1;
-        }
-      }
-
-      /* ===== รูปปกแปลง ===== */
-
-      .parcel-cover-section {
-        margin-top: 18px;
-      }
-
-      .parcel-cover-title {
-        margin-bottom: 10px;
-        font-size: 17px;
-        font-weight: 700;
-        color: #8b0000;
-      }
-
-      .parcel-cover-frame {
-        position: relative;
-        width: 100%;
-        min-height: 230px;
-        overflow: hidden;
-        border: 1px solid #e5e7eb;
-        border-radius: 14px;
-        background: linear-gradient(135deg, #f8fafc, #eef2f7);
-        display: flex;
+      /* ===== Main overview ===== */
+      .main { min-width: 0; padding: 24px clamp(16px, 2vw, 30px) 32px; }
+      .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+      .topbar h1 { font-size: 28px; line-height: 1.35; margin: 0; letter-spacing: -.025em; font-weight: 700; }
+      .topbar p { color: var(--muted); margin: 5px 0 0; font-size: 14px; }
+      .btn, .source-file-download-btn, .source-file-backfill-btn, .document-open-btn, .parcel-cover-open-btn {
+        display: inline-flex;
         align-items: center;
         justify-content: center;
-      }
-
-      .parcel-cover-frame img {
-        display: block;
-        width: 100%;
-        height: 300px;
-        object-fit: cover;
-      }
-
-      .parcel-cover-empty {
-        padding: 36px 20px;
-        text-align: center;
-        color: #9ca3af;
-        font-size: 15px;
-        line-height: 1.6;
-      }
-
-      .parcel-cover-actions {
-        display: flex;
-        justify-content: flex-end;
-        gap: 8px;
-        margin-top: 10px;
-      }
-
-      .parcel-cover-btn {
-        min-width: 110px;
-        height: 38px;
-        padding: 0 14px;
-        border-radius: 8px;
-        font-family: "Sarabun", sans-serif;
+        gap: 7px;
+        background: var(--brand);
+        color: white;
+        text-decoration: none;
+        border: 1px solid var(--brand);
+        border-radius: 10px;
+        padding: 10px 15px;
         font-size: 14px;
         font-weight: 600;
         cursor: pointer;
-        transition: 0.18s ease;
+        transition: background var(--motion), transform var(--motion), box-shadow var(--motion);
       }
-
-      .parcel-cover-open-btn {
-        color: #ffffff;
-        background: #8b0000;
-        border: 1px solid #8b0000;
+      .btn:hover, .source-file-download-btn:hover, .source-file-backfill-btn:hover, .document-open-btn:hover, .parcel-cover-open-btn:hover {
+        transform: translateY(-2px);
+        background: var(--brand-dark);
+        box-shadow: 0 5px 14px #852e3b22;
       }
+      .btn:active, button:active { transform: translateY(0); }
+      .btn-secondary { background: #fff; border-color: var(--line); color: var(--ink); }
+      .btn-secondary:hover { background: var(--brand-light); color: var(--brand); box-shadow: none; }
 
-      .parcel-cover-open-btn:hover {
-        background: #650000;
-        transform: translateY(-1px);
+      .kpi { display: grid; grid-template-columns: 1fr 1fr minmax(220px, 1.7fr) 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+      .card { min-width: 0; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; }
+      .kpi .card { padding: 15px; min-height: 116px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; transition: transform var(--motion), box-shadow var(--motion); }
+      .kpi .card:hover { transform: translateY(-3px); box-shadow: 0 9px 20px rgba(36, 53, 42, .08); }
+      .metric-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      .metric-head small { color: var(--muted); font-weight: 500; font-size: 13px; }
+      .ico { width: 32px; height: 32px; flex: 0 0 32px; display: grid; place-items: center; border-radius: 10px; background: #edf2eb; color: #597060; }
+      .ico .ui-icon { width: 18px; height: 18px; }
+      .metric-value { color: var(--ink); line-height: 1.3; font-size: 30px; font-weight: 600; letter-spacing: -.035em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+      .area-metric .metric-value { color: var(--brand); font-size: 16px; letter-spacing: 0; line-height: 1.6; }
+      .area-display { font-variant-numeric: tabular-nums; }
+      .area-display > .area-line { display: block; }
+      .area-display > .area-line + .area-line { color: var(--muted); font-size: .92em; font-weight: 500; }
+
+      /* ===== Project list and map ===== */
+      .workspace { display: grid; grid-template-columns: minmax(260px, .72fr) minmax(0, 1.5fr); gap: 16px; margin-bottom: 18px; }
+      .workspace > .card { padding: 14px; }
+      .panel-head, .map-head { min-height: 42px; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 1px 3px 12px; }
+      .panel-head h2, .map-head h2, .detail-grid h2 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -.015em; display: flex; align-items: center; gap: 9px; }
+      .panel-head .ui-icon, .map-head h2 .ui-icon, .detail-grid h2 .ui-icon { color: #65766c; }
+      .map-head .btn { font-size: 12px; padding: 7px 10px; white-space: nowrap; }
+      .project-panel { display: flex; flex-direction: column; }
+      .search-box { display: flex; align-items: center; gap: 9px; background: #f4f6f2; color: var(--muted); border: 1px solid #e1e5de; border-radius: 10px; padding: 0 11px; margin: 0 2px 12px; }
+      .search-box:focus-within { border-color: #bd8b92; }
+      #projectSearch { min-width: 0; width: 100%; border: 0; padding: 10px 0; background: transparent; color: var(--ink); font-size: 13px; }
+      #projectSearch:focus { outline: none; }
+      .project-list { height: calc(var(--workspace-height) - 57px); overflow: auto; padding: 0 3px 3px; scrollbar-width: thin; scrollbar-color: #b9c1b7 transparent; }
+      .project-item { background: white; border: 1px solid #e8ebe5; border-radius: 11px; padding: 12px; margin-bottom: 8px; cursor: pointer; transition: background var(--motion), border-color var(--motion), transform var(--motion); }
+      .project-item:hover { transform: translateX(2px); background: #f6f8f4; border-color: #d9dfd6; }
+      .project-item.active { background: var(--brand-light); border-color: #e6cdd3; }
+      .project-item b { display: block; font-size: 15px; line-height: 1.5; font-weight: 600; overflow-wrap: anywhere; }
+      .project-item.active b { color: var(--brand); }
+      .project-item span { display: block; margin-top: 5px; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+      .project-item .badge { display: inline-flex !important; width: auto; margin-top: 9px; padding: 2px 9px; border-radius: 7px; font-weight: 600; font-size: 12px; }
+      .project-item .done { background: #eaf1e7; color: #426c50; }
+      .project-item .doing { background: #f7efdc; color: #89662c; }
+      .project-item .wait { background: #f4e5e6; color: #913d47; }
+      .project-item .urgent { background: #eee9f5; color: #6e558a; }
+      #dashboardMap { height: var(--workspace-height); border-radius: 12px; overflow: hidden; background: #e5e9e2; }
+      #dashboardMap .leaflet-bar { border: 0; border-radius: 9px; overflow: hidden; box-shadow: 0 2px 10px #28373024; }
+      #dashboardMap .leaflet-bar a { border-color: #dfe4dc; color: #42554a; }
+      #dashboardMap .leaflet-bar a:hover { background: var(--brand-light); color: var(--brand); }
+
+      /* ===== Detail panels ===== */
+      .detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+      .detail-grid h2 { margin-bottom: 14px; }
+      .detail-row { display: grid; grid-template-columns: minmax(100px, .62fr) minmax(0, 1.38fr); gap: 10px; padding: 10px 0; border-bottom: 1px solid #edf0eb; font-size: 15px; line-height: 1.6; }
+      .detail-row b { font-size: 14px; color: var(--muted); font-weight: 500; }
+      .detail-row > span { min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
+      .empty { color: var(--muted); padding: 22px 10px; font-size: 14px; text-align: center; border-radius: 10px; background: #f6f8f4; }
+      .detail-grid .btn { margin-top: 0; }
+      .parcel-directory { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 16px; }
+      .parcel-directory-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+      .parcel-directory-head h3 { margin: 0; font-size: 16px; font-weight: 600; }
+      .parcel-directory-head span { color: var(--muted); font-size: 12px; }
+      .parcel-table-head, .parcel-table-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(95px, 1fr) 15px; align-items: center; gap: 8px; padding: 9px 10px; text-align: left; }
+      .parcel-table-head { background: #f4f6f2; border-radius: 8px; color: var(--muted); font-size: 12px; }
+      .parcel-table-head span:nth-child(2), .parcel-table-row .parcel-number { text-align: right; }
+      #parcelDirectoryList { max-height: 368px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #b9c1b7 transparent; }
+      .parcel-table-row { width: 100%; background: white; border: 1px solid transparent; border-bottom-color: #edf0eb; border-radius: 8px; color: var(--ink); cursor: pointer; min-height: 45px; font-size: 13px; transition: background var(--motion), transform var(--motion), border-color var(--motion); }
+      .parcel-table-row:hover { background: #f5f7f3; }
+      .parcel-table-row[aria-pressed="true"] { background: var(--brand-light); border-color: #e6cdd3; color: var(--brand); }
+      .parcel-table-row .parcel-label { overflow-wrap: anywhere; }
+      .parcel-number { font-variant-numeric: tabular-nums; }
+      .parcel-arrow { color: var(--brand); text-align: right; }
+
+      /* ===== Original files, attached documents and cover photos ===== */
+      .source-file-box, .source-file-backfill-box { margin: 16px 0 10px; padding: 14px; background: #f8f9f6; border: 1px solid var(--line); border-radius: 12px; }
+      .source-file-title, .source-file-backfill-title, .document-title, .parcel-cover-title { font-size: 16px; font-weight: 650; color: var(--brand); margin-bottom: 10px; }
+      .source-file-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+      .source-file-name { min-width: 0; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+      .source-file-meta, .source-file-empty, .source-file-backfill-desc { font-size: 13px; line-height: 1.6; color: var(--muted); margin-top: 4px; }
+      .source-file-backfill-desc { margin-bottom: 12px; }
+      .source-file-download-btn, .source-file-backfill-btn { min-height: 40px; font-size: 13px; }
+      .document-title { margin-top: 22px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+      .document-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 9px 0; min-height: 48px; border-bottom: 1px solid #edf0eb; }
+      .document-label { font-size: 14px; color: var(--ink); overflow-wrap: anywhere; }
+      .document-empty { font-size: 13px; color: var(--muted); text-align: center; }
+      .document-actions, .parcel-cover-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 7px; }
+      .document-open-btn, .document-add-btn, .document-change-btn, .parcel-cover-btn { min-height: 38px; padding: 7px 12px; white-space: nowrap; font-size: 13px; font-weight: 600; border-radius: 8px; cursor: pointer; }
+      .document-add-btn, .document-change-btn, .parcel-cover-change-btn { color: var(--brand); background: #fff; border: 1px solid #d8b8bf; transition: background var(--motion), transform var(--motion), color var(--motion); }
+      .document-add-btn:hover, .document-change-btn:hover, .parcel-cover-change-btn:hover { background: var(--brand-light); transform: translateY(-1px); }
+      .parcel-cover-section { margin-top: 18px; }
+      .parcel-cover-frame { position: relative; width: 100%; min-height: 210px; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: #f4f6f2; display: flex; align-items: center; justify-content: center; }
+      .parcel-cover-frame img { display: block; width: 100%; height: 300px; object-fit: cover; }
+      .parcel-cover-empty { padding: 30px 15px; text-align: center; color: var(--muted); font-size: 14px; }
+      .parcel-cover-actions { justify-content: center; margin-top: 10px; width: 100%; }
+      .parcel-cover-actions .parcel-cover-btn { display: inline-flex; justify-content: center; align-items: center; text-align: center; width: 120px; min-width: 110px; line-height: 1.2; }
+
+      /* ===== Screen sizes ===== */
+      @media (max-width: 1250px) {
+        .layout { grid-template-columns: 165px minmax(0, 1fr); }
+        .sidebar { padding: 20px 8px; }
+        .kpi { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .area-metric .metric-value { font-size: 15px; }
       }
-
-      .parcel-cover-change-btn {
-        color: #8b0000;
-        background: #ffffff;
-        border: 1px solid #8b0000;
+      @media (max-width: 960px) {
+        .layout { grid-template-columns: 60px minmax(0, 1fr); }
+        .sidebar { padding: 18px 6px; }
+        .sidebar .menu a, .logout { justify-content: center; padding: 10px 6px; }
+        .sidebar .menu span, .sidebar .side-label, .logout span { display: none; }
+        .workspace { grid-template-columns: minmax(215px, .7fr) minmax(0, 1fr); }
+        .detail-grid { grid-template-columns: 1fr; }
       }
-
-      .parcel-cover-change-btn:hover {
-        color: #ffffff;
-        background: #8b0000;
-        transform: translateY(-1px);
-      }
-
       @media (max-width: 700px) {
-        .parcel-cover-frame img {
-          height: 220px;
-        }
-
-        .parcel-cover-actions {
-          width: 100%;
-        }
-
-        .parcel-cover-btn {
-          flex: 1;
-        }
+        :root { --workspace-height: 430px; }
+        .app-header { padding: 13px 14px; min-height: 70px; }
+        .header-link { display: none; }
+        .app-name { font-size: 14px; }
+        .app-subtitle { font-size: 11px; }
+        .logo-icon { width: 39px; height: 39px; flex-basis: 39px; }
+        .layout { display: block; }
+        .sidebar { padding: 6px 10px; flex-direction: row; gap: 8px; align-items: center; border-right: 0; border-bottom: 1px solid var(--line); }
+        .menu { display: flex; flex-wrap: wrap; flex: 1; gap: 4px; }
+        .sidebar .menu a, .logout { min-height: 40px; padding: 7px 9px; }
+        .sidebar .menu a .ui-icon, .logout .ui-icon { width: 18px; height: 18px; }
+        .logout { margin-top: 0; border-top: 0; }
+        .main { padding: 16px 12px 24px; }
+        .topbar { flex-wrap: wrap; margin-bottom: 14px; }
+        .topbar h1 { font-size: 23px; }
+        .topbar p { font-size: 13px; }
+        .kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-bottom: 14px; }
+        .area-metric { grid-column: span 2; }
+        .kpi .card { min-height: 100px; padding: 12px; }
+        .workspace { grid-template-columns: 1fr; gap: 12px; }
+        .project-list { height: 285px; }
+        .map-head h2, .panel-head h2, .detail-grid h2 { font-size: 16px; }
+        .detail-grid .card { padding: 14px; }
+        .source-file-row, .document-row { grid-template-columns: 1fr; }
+        .source-file-download-btn, .source-file-backfill-btn { width: 100%; }
+        .document-actions { justify-content: flex-start; }
+        .document-open-btn, .document-change-btn, .document-add-btn { flex: 1; }
+        .parcel-cover-frame img { height: 220px; }
       }
-
-      /* ===== FINAL COVER PHOTO BUTTON ALIGNMENT ===== */
-      .parcel-cover-actions {
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        width: 100% !important;
-        gap: 10px !important;
-      }
-
-      .parcel-cover-actions .parcel-cover-btn {
-        display: inline-flex !important;
-        flex: 0 0 120px !important;
-        align-items: center !important;
-        justify-content: center !important;
-        width: 120px !important;
-        min-width: 120px !important;
-        text-align: center !important;
-        line-height: 1 !important;
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; }
       }
     </style>
-      <link rel="stylesheet" href="./css/popup.css" />
+    <link rel="stylesheet" href="./css/popup.css" />
   </head>
 
   <body>
-    <div class="layout">
-      <aside class="sidebar">
-        <div class="logo">
-          <div class="logo-icon">◇</div>
-          <div>
-            <b>Web GIS</b><br />
-            <span>Survey System</span>
-          </div>
+    <header class="app-header">
+      <div class="identity">
+        <div class="logo-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/><circle cx="12" cy="12" r="1"/></svg></div>
+        <div>
+          <div class="app-name">ระบบภูมิสารสนเทศเพื่อการจัดการข้อมูลที่ดิน</div>
+          <div class="app-subtitle">Land Information Management GIS</div>
         </div>
+      </div>
+      <a class="header-link" href="./index.html"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg> เปิดแผนที่ GIS</a>
+    </header>
 
+    <div class="layout">
+      <aside class="sidebar" aria-label="เมนูระบบ">
+        <div class="side-label">พื้นที่ทำงาน</div>
         <nav class="menu">
-          <a class="active" href="./dashboard.html">▦ Dashboard</a>
-          <a href="./project-survey.html">▣ Project Survey</a>
-          <a href="./index.html">🗺 Web GIS</a>
-          <a href="#">▤ รายงาน</a>
-          <a href="#">⚙ ตั้งค่า</a>
+          <a href="./dashboard.html" class="active" aria-current="page" aria-label="ภาพรวมโครงการ"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/><rect x="14" y="14" width="7" height="7" rx="1.3"/></svg><span>ภาพรวมโครงการ</span></a>
+          <a href="./project-survey.html" aria-label="จัดการโครงการ"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>จัดการโครงการ</span></a>
+          <a href="./index.html" aria-label="แผนที่ GIS"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg><span>แผนที่ GIS</span></a>
+          <a href="#" aria-label="รายงาน"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8m-8 4h6"/></svg><span>รายงาน</span></a>
+          <a href="#" aria-label="ตั้งค่า"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/><circle cx="12" cy="12" r="8"/></svg><span>ตั้งค่า</span></a>
         </nav>
-
-        <a class="logout" href="./login.html">ออกจากระบบ</a>
+        <a class="logout" href="./login.html" aria-label="ออกจากระบบ"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5m-1-8h12m-4-4 4 4-4 4"/></svg><span>ออกจากระบบ</span></a>
       </aside>
 
       <main class="main">
         <div class="topbar">
           <div>
-            <h1>Project Survey Dashboard</h1>
-            <p>ภาพรวมโครงการสำรวจและแปลงที่ดินทั้งหมด</p>
+            <h1>ภาพรวมงานสำรวจ</h1>
+            <p>ทะเบียนโครงการและแปลงที่ดิน</p>
           </div>
-
-          <a class="btn" href="./project-survey.html">+ สร้างโครงการ</a>
+          <a class="btn" href="./project-survey.html"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg> สร้างโครงการ</a>
         </div>
 
-        <section class="kpi">
+        <section class="kpi" aria-label="สรุปข้อมูลทั้งหมด">
           <div class="card">
-            <div class="ico">📁</div>
-            <div><small>โครงการทั้งหมด</small><b id="totalProjects">0</b></div>
+            <div class="metric-head"><small>โครงการทั้งหมด</small><div class="ico"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div></div>
+            <b class="metric-value" id="totalProjects">0</b>
           </div>
           <div class="card">
-            <div class="ico">🗺</div>
-            <div><small>แปลงทั้งหมด</small><b id="totalParcels">0</b></div>
+            <div class="metric-head"><small>แปลงทั้งหมด</small><div class="ico"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg></div></div>
+            <b class="metric-value" id="totalParcels">0</b>
+          </div>
+          <div class="card area-metric">
+            <div class="metric-head"><small>เนื้อที่รวม</small><div class="ico"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="8" width="18" height="8" rx="1" transform="rotate(-45 12 12)"/><path d="m7 13 2 2m1-5 2 2m1-5 2 2"/></svg></div></div>
+            <b class="metric-value" id="totalArea">0</b>
           </div>
           <div class="card">
-            <div class="ico">📐</div>
-            <div><small>เนื้อที่รวม</small><b id="totalArea">0</b></div>
+            <div class="metric-head"><small>กำลังสำรวจ</small><div class="ico"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 3"/></svg></div></div>
+            <b class="metric-value" id="doing">0</b>
           </div>
           <div class="card">
-            <div class="ico">⏳</div>
-            <div><small>กำลังสำรวจ</small><b id="doing">0</b></div>
-          </div>
-          <div class="card">
-            <div class="ico">✅</div>
-            <div><small>เสร็จสิ้น</small><b id="done">0</b></div>
+            <div class="metric-head"><small>เสร็จสิ้น</small><div class="ico"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></div></div>
+            <b class="metric-value" id="done">0</b>
           </div>
         </section>
 
         <section class="workspace">
-          <div class="card">
-            <h2>รายการโครงการ</h2>
-            <input
-              id="projectSearch"
-              type="text"
-              placeholder="ค้นหาโครงการ / จังหวัด / สถานี..."
-            />
+          <div class="card project-panel">
+            <div class="panel-head"><h2><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> รายการโครงการ</h2></div>
+            <label class="search-box">
+              <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+              <input id="projectSearch" type="search" placeholder="ค้นหาโครงการ / จังหวัด / สถานี..." aria-label="ค้นหาโครงการ" />
+            </label>
             <div id="projectList" class="project-list"></div>
           </div>
 
           <div class="card map-card">
             <div class="map-head">
-              <h2>แผนที่แปลงรวมทั้งหมด</h2>
-              <a class="btn" href="./index.html">เปิด Web GIS</a>
+              <h2><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg> แผนที่แปลงรวมทั้งหมด</h2>
+              <a class="btn btn-secondary" href="./index.html"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 5h6v6m0-6-9 9M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg> เปิด Web GIS</a>
             </div>
-            <div id="dashboardMap"></div>
+            <div id="dashboardMap" aria-label="แผนที่แปลงที่ดิน"></div>
           </div>
         </section>
 
         <section class="detail-grid">
           <div class="card">
-            <h2>รายละเอียดโครงการ</h2>
-            <div id="projectDetail" class="empty">
-              เลือกโครงการจากรายการด้านซ้าย
+            <h2><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> รายละเอียดโครงการ</h2>
+            <div id="projectDetail" class="empty">เลือกโครงการจากรายการด้านซ้าย</div>
+            <div class="parcel-directory" id="parcelDirectory" hidden>
+              <div class="parcel-directory-head">
+                <h3>แปลงในโครงการ</h3>
+                <span id="parcelDirectoryCount" aria-live="polite"></span>
+              </div>
+              <div class="parcel-table-head"><span>ชื่อแปลง</span><span>เนื้อที่ (ตร.ม.)</span><span></span></div>
+              <div id="parcelDirectoryList"></div>
             </div>
           </div>
 
           <div class="card">
-            <h2>รายละเอียดแปลง</h2>
-            <div id="parcelDetail" class="empty">
-              คลิกแปลงบนแผนที่เพื่อดูรายละเอียด
-            </div>
+            <h2><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8m-8 4h6"/></svg> รายละเอียดแปลง</h2>
+            <div id="parcelDetail" class="empty">คลิกแปลงบนแผนที่เพื่อดูรายละเอียด</div>
           </div>
         </section>
       </main>
@@ -1978,6 +1553,171 @@
         });
 
       loadDashboard();
+    </script>
+    <!-- Presentation-only enhancements. Original dashboard logic above remains unchanged. -->
+    <script>
+      (() => {
+        "use strict";
+
+        const directory = document.getElementById("parcelDirectory");
+        const list = document.getElementById("parcelDirectoryList");
+        const count = document.getElementById("parcelDirectoryCount");
+        const areaTotal = document.getElementById("totalArea");
+        const projectList = document.getElementById("projectList");
+        let selectedProjectId = null;
+        let selectedParcelId = null;
+
+        // Preserve the original calculation; only put its two display units on separate lines.
+        function splitArea(element) {
+          if (!element || element.querySelector(".area-line")) return;
+          const parts = element.textContent.split(" หรือ ");
+          if (parts.length !== 2) return;
+          element.classList.add("area-display");
+          const first = document.createElement("span");
+          first.className = "area-line";
+          first.textContent = parts[0];
+          const second = document.createElement("span");
+          second.className = "area-line";
+          second.textContent = "หรือ " + parts[1];
+          element.replaceChildren(first, second);
+        }
+
+        function formatDetailAreas(id) {
+          const detail = document.getElementById(id);
+          detail.querySelectorAll(".detail-row").forEach((row) => {
+            const label = row.querySelector("b");
+            if (label && label.textContent.trim().startsWith("เนื้อที่")) {
+              splitArea(row.querySelector("span"));
+            }
+          });
+        }
+
+        function highlightParcel() {
+          list.querySelectorAll(".parcel-table-row").forEach((row) => {
+            row.setAttribute("aria-pressed", String(row.dataset.parcelId === selectedParcelId));
+          });
+        }
+
+        // Read already-loaded data. Do not make another Supabase request.
+        function renderParcelDirectory(projectId) {
+          const parcels = allParcels.filter((parcel) => String(parcel.project_id) === projectId);
+          directory.hidden = false;
+          count.textContent = parcels.length.toLocaleString("en-US") + " แปลง";
+          const fragment = document.createDocumentFragment();
+
+          for (const parcel of parcels) {
+            const row = document.createElement("button");
+            row.type = "button";
+            row.className = "parcel-table-row";
+            row.dataset.parcelId = String(parcel.id);
+            row.setAttribute("aria-pressed", String(row.dataset.parcelId === selectedParcelId));
+
+            const name = document.createElement("span");
+            name.className = "parcel-label";
+            name.textContent = parcel.parcel_name || "-";
+            const area = document.createElement("span");
+            area.className = "parcel-number";
+            area.textContent = Number(parcel.area_sqm || 0).toLocaleString("en-US", {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            });
+            const arrow = document.createElement("span");
+            arrow.className = "parcel-arrow";
+            arrow.setAttribute("aria-hidden", "true");
+            arrow.textContent = "›";
+            row.append(name, area, arrow);
+
+            row.addEventListener("click", () => {
+              // Call the existing detail renderer (including original files, photos and documents).
+              const latestParcel = allParcels.find((item) => String(item.id) === row.dataset.parcelId) || parcel;
+              showParcelDetail(latestParcel);
+              if (!latestParcel.geojson) return;
+              try {
+                const bounds = L.geoJSON(latestParcel.geojson).getBounds();
+                if (bounds.isValid()) map.fitBounds(bounds, { padding: [35, 35], maxZoom: 19 });
+              } catch (error) {
+                console.warn("Parcel geometry could not be displayed:", error);
+              }
+            });
+
+            fragment.append(row);
+          }
+
+          if (parcels.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "empty";
+            empty.textContent = "โครงการนี้ยังไม่มีข้อมูลแปลง";
+            fragment.append(empty);
+          }
+
+          list.replaceChildren(fragment);
+        }
+
+        // Add the new presentation around existing renderers without changing their original code.
+        const originalProjectDetail = showProjectDetail;
+        showProjectDetail = function (project) {
+          const result = originalProjectDetail.apply(this, arguments);
+          const projectId = String(project.id);
+          if (selectedProjectId !== projectId) selectedParcelId = null;
+          selectedProjectId = projectId;
+          formatDetailAreas("projectDetail");
+          renderParcelDirectory(projectId);
+          return result;
+        };
+
+        const originalParcelDetail = showParcelDetail;
+        showParcelDetail = function (parcel) {
+          const result = originalParcelDetail.apply(this, arguments);
+          selectedParcelId = String(parcel.id);
+          highlightParcel();
+          formatDetailAreas("parcelDetail");
+          return result;
+        };
+
+        // Keyboard navigation for the existing project cards, including after search.
+        function enableProjectKeyboard() {
+          projectList.querySelectorAll(".project-item").forEach((item) => {
+            item.tabIndex = 0;
+            item.setAttribute("role", "button");
+            item.setAttribute("aria-pressed", String(item.classList.contains("active")));
+          });
+        }
+
+        projectList.addEventListener("keydown", (event) => {
+          const item = event.target.closest(".project-item");
+          if (item && (event.key === "Enter" || event.key === " ")) {
+            event.preventDefault();
+            item.click();
+          }
+        });
+
+        // Reset the parcel highlight when the original project click clears its details.
+        const parcelDetail = document.getElementById("parcelDetail");
+        new MutationObserver(() => {
+          if (parcelDetail.classList.contains("empty") && selectedParcelId !== null) {
+            selectedParcelId = null;
+            highlightParcel();
+          }
+        }).observe(parcelDetail, { attributes: true, attributeFilter: ["class"] });
+
+        new MutationObserver(enableProjectKeyboard).observe(projectList, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: ["class"],
+        });
+        enableProjectKeyboard();
+
+        new MutationObserver(() => splitArea(areaTotal)).observe(areaTotal, { childList: true });
+        splitArea(areaTotal);
+        if (typeof ResizeObserver !== "undefined") {
+          let resizeFrame = 0;
+          new ResizeObserver(() => {
+            cancelAnimationFrame(resizeFrame);
+            resizeFrame = requestAnimationFrame(() => map.invalidateSize({ pan: false }));
+          }).observe(document.getElementById("dashboardMap"));
+        }
+      })();
     </script>
   </body>
 </html>
