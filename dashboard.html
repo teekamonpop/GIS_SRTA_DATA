@@ -279,6 +279,164 @@
       @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; }
       }
+      /* ===== Download complete parcel bundle ===== */
+      .parcel-bundle {
+        margin: 17px 0 12px;
+        padding: 15px;
+        background: #f8f9f6;
+        border: 1px solid var(--line);
+        border-radius: 13px;
+      }
+      .parcel-bundle-heading {
+        font-size: 16px;
+        font-weight: 650;
+        color: var(--ink);
+      }
+      .parcel-bundle-summary {
+        color: var(--muted);
+        font-size: 13px;
+        margin: 3px 0 12px;
+      }
+      .parcel-bundle-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        width: 100%;
+        min-height: 44px;
+        padding: 10px 15px;
+        border: 1px solid var(--brand);
+        border-radius: 10px;
+        background: var(--brand);
+        color: white;
+        font: 600 14px/1.5 "IBM Plex Sans Thai", "Noto Sans Thai", Tahoma, sans-serif;
+        cursor: pointer;
+        transition: background var(--motion), transform var(--motion), box-shadow var(--motion);
+      }
+      .parcel-bundle-button:not(:disabled):hover {
+        background: var(--brand-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 14px #852e3b22;
+      }
+      .parcel-bundle-button:disabled {
+        opacity: .58;
+        cursor: not-allowed;
+      }
+      .parcel-bundle-progress {
+        display: block;
+        width: 100%;
+        height: 7px;
+        margin: 11px 0 4px;
+        appearance: none;
+        border: 0;
+        border-radius: 9px;
+        accent-color: var(--brand);
+        overflow: hidden;
+      }
+      .parcel-bundle-progress[hidden] { display: none; }
+      .parcel-bundle-progress::-webkit-progress-bar { background: #e1e6df; border-radius: 9px; }
+      .parcel-bundle-progress::-webkit-progress-value { background: var(--brand); border-radius: 9px; }
+      .parcel-bundle-progress::-moz-progress-bar { background: var(--brand); border-radius: 9px; }
+      .parcel-bundle-status, .parcel-bundle-note {
+        font-size: 12px;
+        line-height: 1.6;
+        color: var(--muted);
+        margin-top: 8px;
+      }
+      .parcel-bundle-status:empty { display: none; }
+      /* ===== Project-level documents ===== */
+      .project-documents {
+        margin-top: 18px;
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        background: #fbfcf9;
+        overflow: hidden;
+      }
+      .project-documents-summary {
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px;
+        list-style: none;
+        transition: background var(--motion);
+      }
+      .project-documents-summary::-webkit-details-marker { display: none; }
+      .project-documents-summary:hover { background: #f2f5ef; }
+      .project-documents-summary::after {
+        content: "⌄";
+        color: var(--brand);
+        font-size: 18px;
+        line-height: 1;
+        transition: transform var(--motion);
+      }
+      .project-documents[open] .project-documents-summary::after { transform: rotate(180deg); }
+      .project-documents-title { flex: 1; min-width: 0; font-weight: 650; font-size: 16px; color: var(--ink); }
+      .project-documents-count { font-size: 12px; color: var(--muted); white-space: nowrap; }
+      .project-documents-content { padding: 0 13px 13px; border-top: 1px solid var(--line); }
+      .project-docs-zip {
+        width: 100%;
+        margin-top: 12px;
+        padding: 10px 12px;
+        border: 1px solid var(--brand);
+        border-radius: 10px;
+        background: var(--brand);
+        color: white;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+        transition: background var(--motion), transform var(--motion);
+      }
+      .project-docs-zip:not(:disabled):hover { background: var(--brand-dark); transform: translateY(-1px); }
+      .project-docs-zip:disabled, .project-docs-upload:disabled { opacity: .55; cursor: not-allowed; }
+      .project-docs-group {
+        padding-top: 13px;
+        margin: 4px 0 4px;
+        color: var(--brand);
+        font-size: 14px;
+        font-weight: 650;
+      }
+      .project-docs-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 8px;
+        align-items: center;
+        padding: 9px 0;
+        border-top: 1px solid #edf0eb;
+      }
+      .project-docs-info { min-width: 0; }
+      .project-docs-label { font-size: 14px; font-weight: 600; color: var(--ink); line-height: 1.5; overflow-wrap: anywhere; }
+      .project-docs-subtitle { font-size: 12px; color: var(--muted); line-height: 1.5; }
+      .project-docs-file { font-size: 11px; color: var(--muted); overflow-wrap: anywhere; margin-top: 3px; }
+      .project-docs-actions { display: flex; align-items: center; justify-content: flex-end; gap: 5px; flex-wrap: wrap; }
+      .project-docs-open, .project-docs-upload {
+        min-height: 34px;
+        min-width: 54px;
+        padding: 6px 8px;
+        border: 1px solid #d8b8bf;
+        border-radius: 8px;
+        background: #fff;
+        color: var(--brand);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: transform var(--motion), background var(--motion);
+      }
+      .project-docs-open { background: var(--brand); color: #fff; border-color: var(--brand); }
+      .project-docs-open:not(:disabled):hover { background: var(--brand-dark); transform: translateY(-1px); }
+      .project-docs-upload:not(:disabled):hover { background: var(--brand-light); transform: translateY(-1px); }
+      .project-docs-progress {
+        display: block; width: 100%; height: 7px; margin-top: 8px;
+        border: 0; border-radius: 8px; overflow: hidden; accent-color: var(--brand);
+      }
+      .project-docs-progress[hidden] { display: none; }
+      .project-docs-state { color: var(--muted); font-size: 12px; margin: 7px 0; white-space: pre-line; }
+      .project-docs-state:empty { display: none; }
+      @media (max-width: 440px) {
+        .project-docs-row { grid-template-columns: 1fr; }
+        .project-docs-actions { justify-content: flex-start; }
+      }
     </style>
     <link rel="stylesheet" href="./css/popup.css" />
   </head>
@@ -1309,9 +1467,9 @@
         </div>
       </div>
 
-      <div class="document-title">เอกสารแนบ</div>
+      <div class="document-title">เอกสารประจำแปลง</div>
 
-      ${buildDocumentRow(
+            ${buildDocumentRow(
         "1. บันทึกพิจารณาร่วม",
         parcel.joint_record_path,
         parcel.id,
@@ -1343,7 +1501,7 @@
         "joint_plan_path",
       )}
 
-      ${buildDocumentRow(
+            ${buildDocumentRow(
         "5. เอกสารที่เกี่ยวข้อง 1",
         parcel.related_doc_1_path,
         parcel.id,
@@ -1717,6 +1875,636 @@
             resizeFrame = requestAnimationFrame(() => map.invalidateSize({ pan: false }));
           }).observe(document.getElementById("dashboardMap"));
         }
+      })();
+    </script>
+    <!-- Read-only parcel bundle exporter. -->
+    <script>
+      (() => {
+        "use strict";
+
+        // All data is read from existing private buckets; this exporter never writes to Storage.
+        const FILE_TYPES = [
+          { field: "source_file_path", bucket: "parcel-source-files", folder: "01_ไฟล์ต้นฉบับ", label: "ไฟล์ต้นฉบับ" },
+          { field: "joint_record_path", bucket: "parcel-documents", folder: "02_บันทึกพิจารณาร่วม", label: "บันทึกพิจารณาร่วม" },
+          { field: "td3_path", bucket: "parcel-documents", folder: "03_ทด.3", label: "ทด.3" },
+          { field: "td8_path", bucket: "parcel-documents", folder: "04_ทด.8", label: "ทด.8" },
+          { field: "joint_plan_path", bucket: "parcel-documents", folder: "05_ผังตรวจร่วม", label: "ผังตรวจร่วม" },
+          { field: "related_doc_1_path", bucket: "parcel-documents", folder: "06_เอกสารที่เกี่ยวข้อง_1", label: "เอกสารที่เกี่ยวข้อง 1" },
+          { field: "related_doc_2_path", bucket: "parcel-documents", folder: "07_เอกสารที่เกี่ยวข้อง_2", label: "เอกสารที่เกี่ยวข้อง 2" },
+          { field: "related_doc_3_path", bucket: "parcel-documents", folder: "08_เอกสารที่เกี่ยวข้อง_3", label: "เอกสารที่เกี่ยวข้อง 3" },
+          { field: "cover_photo_path", bucket: "parcel-photos", folder: "09_ภาพถ่ายพื้นที่", label: "รูปปกแปลง" },
+        ];
+
+        // Temporary browser-side safety limit. No new server-side file is produced.
+        const MAX_BUNDLE_BYTES = 256 * 1024 * 1024;
+        const ZIP_CDN = "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
+        let zipLibraryPromise = null;
+        let activeJob = null;
+        let currentControl = null;
+
+        function basename(path) {
+          return String(path || "").split(/[\\/]/).pop();
+        }
+
+        function safeName(value, fallback = "file", maxLength = 140) {
+          let cleaned = String(value || "")
+            .normalize("NFC")
+            .replace(/[<>:"/\\|?*\u0000-\u001f\u007f]/g, "_")
+            .replace(/^[ .]+|[ .]+$/g, "")
+            .trim();
+
+          if (!cleaned || cleaned === "." || cleaned === "..") cleaned = fallback;
+          if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:[.]|$)/i.test(cleaned)) cleaned = "_" + cleaned;
+
+          // Keep the file extension when trimming long filenames.
+          if (cleaned.length > maxLength) {
+            const match = cleaned.match(/\.[a-zA-Z0-9]{1,12}$/);
+            const extension = match ? match[0] : "";
+            cleaned = cleaned.slice(0, maxLength - extension.length).replace(/[ .]+$/g, "") + extension;
+          }
+
+          return cleaned || fallback;
+        }
+
+        function getBundleFiles(parcel) {
+          const files = FILE_TYPES.filter(({ field }) => typeof parcel[field] === "string" && parcel[field].trim() !== "")
+            .map((item) => {
+              const path = parcel[item.field];
+              const storedName = basename(path);
+              const fileName = item.field === "source_file_path"
+                ? basename(parcel.source_file_name) || storedName
+                : storedName.replace(/^\d{13}_/, "");
+              return {
+                ...item,
+                path,
+                fileName: safeName(fileName, "file"),
+                size: item.field === "source_file_path" ? Number(parcel.source_file_size || 0) : 0,
+              };
+            });
+          return files.filter((f,i,a) => a.findIndex(x => x.bucket === f.bucket && x.path === f.path) === i);
+        }
+
+        function loadZipLibrary() {
+          if (typeof window.JSZip === "function") return Promise.resolve(window.JSZip);
+          if (zipLibraryPromise) return zipLibraryPromise;
+
+          zipLibraryPromise = new Promise((resolve, reject) => {
+            const script = document.createElement("script");
+            script.src = ZIP_CDN;
+            script.async = true;
+            const finish = (error) => {
+              clearTimeout(timeout);
+              script.onload = null;
+              script.onerror = null;
+              script.remove();
+              if (error) reject(error);
+              else resolve(window.JSZip);
+            };
+            const timeout = setTimeout(() => finish(new Error("โหลดเครื่องมือ ZIP ใช้เวลานานเกินไป กรุณาลองใหม่")), 20000);
+            script.onload = () => {
+              finish(typeof window.JSZip === "function" ? null : new Error("โหลดเครื่องมือ ZIP ไม่สำเร็จ กรุณาลองใหม่"));
+            };
+            script.onerror = () => finish(new Error("โหลดเครื่องมือ ZIP ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่"));
+            document.head.appendChild(script);
+          }).catch((error) => {
+            zipLibraryPromise = null;
+            throw error;
+          });
+
+          return zipLibraryPromise;
+        }
+
+        function makeArchiveName(project, parcel) {
+          const projectName = safeName(project?.project_name || "โครงการ", "โครงการ", 64);
+          const parcelName = safeName(parcel.parcel_name || "แปลง", "แปลง", 64);
+          return projectName + " - " + parcelName + ".zip";
+        }
+
+        function updateControl() {
+          const ctl = currentControl;
+          if (!ctl || !ctl.root.isConnected) return;
+          const ownJob = activeJob && ctl.parcelId === activeJob.parcelId;
+
+          ctl.button.disabled = Boolean(activeJob) || ctl.fileCount === 0;
+          ctl.progress.hidden = !ownJob;
+          ctl.progress.value = ownJob ? activeJob.percent : 0;
+
+          if (ownJob) {
+            ctl.buttonText.textContent = "กำลังจัดชุดไฟล์…";
+            if (ctl.status.textContent !== activeJob.message) ctl.status.textContent = activeJob.message;
+          } else if (activeJob) {
+            ctl.buttonText.textContent = "รอการดาวน์โหลดชุดก่อนหน้า";
+            ctl.status.textContent = "กำลังจัดชุดไฟล์ของแปลงอื่น";
+          } else {
+            ctl.buttonText.textContent = "ดาวน์โหลดข้อมูลแปลง (ZIP)";
+            ctl.status.textContent = ctl.result || (ctl.fileCount ? "" : "แปลงนี้ยังไม่มีไฟล์ให้ดาวน์โหลด");
+          }
+        }
+
+        function reportProgress(job, percent, message) {
+          job.percent = Math.max(0, Math.min(100, percent));
+          job.message = message;
+          updateControl();
+        }
+
+        function saveBlob(blob, fileName) {
+          const url = URL.createObjectURL(blob);
+          const anchor = document.createElement("a");
+          anchor.href = url;
+          anchor.download = fileName;
+          anchor.style.display = "none";
+
+          try {
+            document.body.appendChild(anchor);
+            anchor.click();
+          } finally {
+            anchor.remove();
+            // Give the browser time to complete download handoff before releasing memory.
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
+          }
+        }
+
+        async function downloadParcelBundle(parcel, project) {
+          if (activeJob) return;
+          const files = getBundleFiles(parcel);
+          if (!files.length) return;
+
+          const job = { parcelId: String(parcel.id), percent: 0, message: "กำลังเตรียม ZIP…" };
+          activeJob = job;
+          if (currentControl) currentControl.result = "";
+          updateControl();
+
+          let result = "";
+
+          try {
+            if (files.some((file) => file.size > MAX_BUNDLE_BYTES)) {
+              throw new Error("ไฟล์ต้นฉบับมีขนาดเกิน 256 MiB กรุณาดาวน์โหลดแยกเป็นรายไฟล์");
+            }
+
+            const JSZip = await loadZipLibrary();
+            const zip = new JSZip();
+            let totalBytes = 0;
+
+            // Download sequentially to avoid issuing all private-file requests simultaneously.
+            for (const [index, file] of files.entries()) {
+              reportProgress(job, (index / files.length) * 80,
+                "กำลังดาวน์โหลด " + (index + 1) + "/" + files.length + " · " + file.label);
+
+              let response;
+              try {
+                response = await supabaseClient.storage.from(file.bucket).download(file.path);
+              } catch (_) {
+                throw new Error("ไม่สามารถดาวน์โหลด " + file.label + " ได้ กรุณาลองใหม่");
+              }
+
+              if (!response || response.error || !response.data || typeof response.data.arrayBuffer !== "function") {
+                throw new Error("ไม่สามารถดาวน์โหลด " + file.label + " ได้ กรุณาตรวจสอบไฟล์และสิทธิ์เข้าถึงแล้วลองใหม่");
+              }
+
+              totalBytes += response.data.size;
+              if (totalBytes > MAX_BUNDLE_BYTES) {
+                throw new Error("ไฟล์รวมมีขนาดเกิน 256 MiB กรุณาดาวน์โหลดแยกเป็นรายไฟล์");
+              }
+
+              const bytes = new Uint8Array(await response.data.arrayBuffer());
+              zip.file(file.folder + "/" + file.fileName, bytes, { compression: "STORE" });
+            }
+
+            reportProgress(job, 80, "กำลังจัดไฟล์ ZIP…");
+            const archive = await zip.generateAsync(
+              { type: "blob", compression: "STORE", streamFiles: true },
+              (metadata) => reportProgress(job, 80 + metadata.percent * 0.19, "กำลังจัดไฟล์ ZIP…")
+            );
+
+            // No partial archive is downloaded if any registered file fails.
+            saveBlob(archive, makeArchiveName(project, parcel));
+            result = "จัดชุดไฟล์ ZIP สำเร็จ · " + files.length + " ไฟล์";
+            reportProgress(job, 100, result);
+          } catch (error) {
+            result = error instanceof Error ? error.message : "จัดไฟล์ ZIP ไม่สำเร็จ กรุณาลองใหม่";
+            if (window.SRTAAppPopup?.alert) {
+              // Use the actual positional popup API; no HTML is injected.
+              void window.SRTAAppPopup.alert(result + "\nยังไม่ได้ดาวน์โหลด ZIP ที่ไม่ครบ", "ดาวน์โหลดไม่สำเร็จ", "error");
+            }
+          } finally {
+            if (currentControl?.parcelId === job.parcelId) currentControl.result = result;
+            activeJob = null;
+            updateControl();
+          }
+        }
+
+        function attachBundleControl(parcel) {
+          const detail = document.getElementById("parcelDetail");
+          if (!detail || detail.classList.contains("empty")) return;
+
+          const oldControl = detail.querySelector(".parcel-bundle");
+          if (oldControl) oldControl.remove();
+
+          const files = getBundleFiles(parcel);
+          const project = allProjects.find((item) => item.id === parcel.project_id);
+          const root = document.createElement("section");
+          root.className = "parcel-bundle";
+
+          const heading = document.createElement("div");
+          heading.className = "parcel-bundle-heading";
+          heading.textContent = "ชุดข้อมูลแปลง";
+
+          const summary = document.createElement("div");
+          summary.className = "parcel-bundle-summary";
+          summary.textContent = "มีไฟล์ " + files.length + " รายการ · ZIP";
+
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "parcel-bundle-button";
+
+          // Fixed, trusted icon markup.
+          button.innerHTML = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>';
+          const buttonText = document.createElement("span");
+          button.appendChild(buttonText);
+          button.addEventListener("click", () => {
+            // Snapshot currently displayed parcel, independent of later selection changes.
+            void downloadParcelBundle({ ...parcel }, project ? { ...project } : null);
+          });
+
+          const progress = document.createElement("progress");
+          progress.className = "parcel-bundle-progress";
+          progress.max = 100;
+          progress.value = 0;
+          progress.hidden = true;
+          progress.setAttribute("aria-label", "ความคืบหน้าการจัดชุดไฟล์");
+
+          const status = document.createElement("div");
+          status.className = "parcel-bundle-status";
+          status.setAttribute("aria-live", "polite");
+
+          root.append(heading, summary, button, progress, status);
+
+          if (parcel.source_file_path) {
+            const sharedCount = allParcels.filter((item) => item.source_file_path === parcel.source_file_path).length;
+            const note = document.createElement("div");
+            note.className = "parcel-bundle-note";
+            note.textContent = sharedCount > 1
+              ? "ไฟล์ต้นฉบับเป็นไฟล์ร่วมของ " + sharedCount + " แปลง ระบบจะแนบไฟล์เดิมทั้งไฟล์"
+              : "ไฟล์ต้นฉบับจะถูกดาวน์โหลดทั้งไฟล์โดยไม่แก้ไขเนื้อหา";
+            root.appendChild(note);
+          }
+
+          const sourceBox = detail.querySelector(".source-file-box");
+          if (sourceBox) detail.insertBefore(root, sourceBox);
+          else detail.prepend(root);
+
+          currentControl = { root, button, buttonText, progress, status, parcelId: String(parcel.id), fileCount: files.length, result: "" };
+          updateControl();
+        }
+
+        // Keep every existing renderer and database function intact.
+        const renderOriginalParcelDetail = showParcelDetail;
+        showParcelDetail = function (parcel) {
+          const result = renderOriginalParcelDetail.apply(this, arguments);
+          attachBundleControl(parcel);
+          return result;
+        };
+      })();
+    </script>
+    <!-- Project-level documents: existing private Storage bucket. -->
+    <script>
+      (() => {
+        "use strict";
+
+        const BUCKET = "parcel-documents";
+        const LIMIT = 256 * 1024 * 1024;
+        const ZIP_CDN = "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
+        const DOCS = [
+          { field: "sp1_path", group: "หลักฐานโครงการ", label: "สป.1", subtitle: "คำร้องขอข้อมูลเบื้องต้น", folder: "01_สป.1" },
+          { field: "sp2_path", group: "หลักฐานโครงการ", label: "สป.2", subtitle: "รายงานประเมินมูลค่าทรัพย์สินเบื้องต้น", folder: "02_สป.2" },
+          { field: "sp3_path", group: "หลักฐานโครงการ", label: "สป.3", subtitle: "หนังสือนัดหมาย", folder: "03_สป.3" },
+          { field: "sp4_joint_record_path", group: "สป.4", label: "บันทึกการพิจารณาร่วม พร้อมผัง", folder: "04_สป.4/01_บันทึกการพิจารณาร่วม_พร้อมผัง" },
+          { field: "sp4_td3_path", group: "สป.4", label: "ทด.3", folder: "04_สป.4/02_ทด.3" },
+          { field: "sp4_td8_path", group: "สป.4", label: "ทด.8", folder: "04_สป.4/03_ทด.8" },
+          { field: "sp5_path", group: "รายงานฉบับสมบูรณ์", label: "สป.5", subtitle: "รายงานประเมินมูลค่าทรัพย์สินฉบับสมบูรณ์", folder: "05_สป.5" },
+        ];
+
+        let selectedProjectId = null;
+        let activeJob = null;
+        let control = null;
+        let zipPromise = null;
+
+        function make(tag, className, text) {
+          const element = document.createElement(tag);
+          if (className) element.className = className;
+          if (text !== undefined) element.textContent = text;
+          return element;
+        }
+
+        function button(className, text, onClick) {
+          const value = make("button", className, text);
+          value.type = "button";
+          value.addEventListener("click", onClick);
+          return value;
+        }
+
+        function fileName(path) {
+          return String(path || "").split(/[\\/]/).pop().replace(/^\d{13}_[a-z0-9-]+__/, "") || "document";
+        }
+
+        function safeName(name, fallback = "document") {
+          const value = String(name || "").normalize("NFC")
+            .replace(/[<>:"/\\|?*\u0000-\u001f\u007f]/g, "_")
+            .replace(/^[ .]+|[ .]+$/g, "");
+          let cleaned = value || fallback;
+          if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:[.]|$)/i.test(cleaned)) cleaned = "_" + cleaned;
+          if (cleaned.length > 120) {
+            const ext = cleaned.match(/\.[a-zA-Z0-9]{1,12}$/)?.[0] || "";
+            cleaned = cleaned.slice(0, 120 - ext.length).replace(/[ .]+$/g, "") + ext;
+          }
+          return cleaned;
+        }
+
+        function getProject(id) {
+          return allProjects.find((project) => String(project.id) === String(id));
+        }
+
+        function singleParcel(project) {
+          const parcels = allParcels.filter(p => String(p.project_id) === String(project.id));
+          return parcels.length === 1 ? parcels[0] : null;
+        }
+
+        function legacyPath(project, slot) {
+          const fields = { sp4_joint_record_path: "joint_record_path", sp4_td3_path: "td3_path", sp4_td8_path: "td8_path", related_doc_1_path: "related_doc_1_path", related_doc_2_path: "related_doc_2_path", related_doc_3_path: "related_doc_3_path" };
+          return "";
+        }
+
+        function populated(project) {
+          return DOCS.filter(slot => project[slot.field]);
+        }
+
+        function notify(message, title, type) {
+          if (window.SRTAAppPopup?.alert) return window.SRTAAppPopup.alert(message, title, type);
+          window.alert(message);
+          return Promise.resolve(true);
+        }
+
+        function confirmReplace(label) {
+          const message = "เปลี่ยนไฟล์ " + label + "?\nระบบจะแสดงไฟล์ใหม่แทนไฟล์เดิม โดยเก็บไฟล์เดิมไว้ใน Storage";
+          if (window.SRTAAppPopup?.confirm) return window.SRTAAppPopup.confirm(message, "เปลี่ยนเอกสารโครงการ");
+          return Promise.resolve(window.confirm(message));
+        }
+
+        function updateStatus() {
+          if (!control || !control.root.isConnected) return;
+          const own = activeJob && activeJob.projectId === control.projectId;
+          control.uploadButtons.forEach((btn) => { btn.disabled = Boolean(activeJob); });
+          control.zipButton.disabled = Boolean(activeJob) || (control.count === 0 && !allParcels.some(p => String(p.project_id) === control.projectId && Object.keys(p).some(k => k.endsWith("_path") && p[k])));
+          control.progress.hidden = !own || activeJob.kind !== "zip";
+          control.progress.value = own ? activeJob.percent : 0;
+
+          const message = own
+            ? activeJob.message
+            : activeJob ? "กำลังดำเนินการกับอีกโครงการหนึ่ง" : control.result || "";
+          if (control.status.textContent !== message) control.status.textContent = message;
+          control.zipButton.textContent = own && activeJob.kind === "zip" ? "กำลังจัดชุดเอกสาร…" : "ดาวน์โหลดข้อมูลทั้งโครงการ (ZIP)";
+        }
+
+        function progress(job, percent, message) {
+          job.percent = percent;
+          job.message = message;
+          updateStatus();
+        }
+
+        function finish(job, result) {
+          if (control?.projectId === job.projectId) control.result = result;
+          activeJob = null;
+          updateStatus();
+        }
+
+        function prepareUpload(projectId, slot) {
+          if (activeJob) return;
+          const current = getProject(projectId);
+          if (!current) return;
+
+          const oldPath = current[slot.field] || null;
+          const input = document.createElement("input");
+          input.type = "file";
+          input.accept = ".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx,.webp,.zip";
+
+          input.addEventListener("change", async () => {
+            const file = input.files?.[0];
+            input.remove();
+            if (!file || activeJob) return;
+            // Ask replacement confirmation after a real file has been selected.
+            if (oldPath && !(await confirmReplace(slot.label))) return;
+            if (activeJob) return;
+            await uploadDocument(projectId, slot, oldPath, file);
+          }, { once: true });
+          input.click();
+        }
+
+        async function uploadDocument(projectId, slot, expectedPath, file) {
+          const latest = getProject(projectId);
+          if (!latest || (latest[slot.field] || null) !== expectedPath) {
+            await notify("เอกสารมีการเปลี่ยนแปลง กรุณาเลือกไฟล์ใหม่อีกครั้ง", "ตรวจสอบข้อมูล", "warning");
+            return;
+          }
+
+          const job = { projectId: String(projectId), kind: "upload", percent: 0, message: "กำลังอัปโหลด " + slot.label + "…" };
+          activeJob = job;
+          updateStatus();
+
+          let uploadedPath = null;
+          let result = "";
+          try {
+            const unique = typeof crypto.randomUUID === "function"
+              ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now();
+            // Match the existing bucket filename convention: ASCII-safe names, original file bytes.
+            const safeStorageName = cleanDashboardFileName(file.name);
+            const path = projectId + "/project-documents/" + slot.field + "/" + Date.now() + "_" + unique + "__" + safeStorageName;
+
+            const uploaded = await supabaseClient.storage.from(BUCKET).upload(path, file, {
+              cacheControl: "3600",
+              upsert: false,
+            });
+            if (uploaded.error || !uploaded.data?.path) throw new Error("อัปโหลดไฟล์ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์หรือขนาดไฟล์");
+            uploadedPath = uploaded.data.path;
+
+            progress(job, 0, "กำลังบันทึกข้อมูล " + slot.label + "…");
+            let update = supabaseClient.from("survey_projects").update({ [slot.field]: uploadedPath }).eq("id", projectId);
+            // Compare-and-set protects an update from overwriting a concurrently changed document.
+            update = expectedPath ? update.eq(slot.field, expectedPath) : update.is(slot.field, null);
+            const saved = await update.select("*").single();
+            if (saved.error || !saved.data) throw new Error("อัปโหลดไฟล์แล้ว แต่บันทึกการเชื่อมโยงไม่สำเร็จ กรุณาตรวจสอบข้อมูลก่อนอัปโหลดซ้ำ");
+
+            const record = getProject(projectId);
+            if (record) Object.assign(record, saved.data);
+            result = "บันทึก " + slot.label + " เรียบร้อยแล้ว";
+
+            if (control?.projectId === String(projectId)) {
+              renderProjectDocuments(record || saved.data, true);
+            }
+          } catch (error) {
+            result = error instanceof Error ? error.message : "ไม่สามารถบันทึกเอกสารได้";
+            // The existing private bucket has no DELETE permission. Never erase existing files.
+            if (uploadedPath) result += "\nไฟล์ที่อัปโหลดไว้ยังอยู่ใน Storage แต่ระบบไม่เปลี่ยนลิงก์เอกสารจนกว่าจะบันทึกสำเร็จ";
+            void notify(result, "บันทึกเอกสารไม่สำเร็จ", "error");
+          } finally {
+            finish(job, result);
+          }
+        }
+
+        function loadZip() {
+          if (typeof window.JSZip === "function") return Promise.resolve(window.JSZip);
+          if (zipPromise) return zipPromise;
+          zipPromise = new Promise((resolve, reject) => {
+            const script = document.createElement("script");
+            script.src = ZIP_CDN;
+            script.async = true;
+            const finishLoad = (error) => {
+              clearTimeout(timer);
+              script.onload = null;
+              script.onerror = null;
+              script.remove();
+              if (error) reject(error);
+              else resolve(window.JSZip);
+            };
+            const timer = setTimeout(() => finishLoad(new Error("โหลดเครื่องมือ ZIP ใช้เวลานานเกินไป")), 20000);
+            script.onload = () => finishLoad(typeof window.JSZip === "function" ? null : new Error("โหลดเครื่องมือ ZIP ไม่สำเร็จ"));
+            script.onerror = () => finishLoad(new Error("โหลดเครื่องมือ ZIP ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต"));
+            document.head.appendChild(script);
+          }).catch((error) => { zipPromise = null; throw error; });
+          return zipPromise;
+        }
+
+        function saveArchive(blob, name) {
+          const link = document.createElement("a");
+          const url = URL.createObjectURL(blob);
+          link.href = url;
+          link.download = name;
+          link.style.display = "none";
+          try {
+            document.body.appendChild(link);
+            link.click();
+          } finally {
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
+          }
+        }
+
+        async function downloadProjectDocuments(projectId) {
+          if (activeJob) return;
+          const selected = getProject(projectId);
+          if (!selected) return;
+          const project = { ...selected };
+          const slots = populated(project).map(slot => ({...slot, path: project[slot.field], bucket: BUCKET, folder: "เอกสารโครงการ/" + slot.folder}));
+          const parcelFields = {source_file_path:"parcel-source-files", cover_photo_path:"parcel-photos", joint_record_path:BUCKET, td3_path:BUCKET, td8_path:BUCKET, joint_plan_path:BUCKET, related_doc_1_path:BUCKET, related_doc_2_path:BUCKET, related_doc_3_path:BUCKET};
+          allParcels.filter(p => String(p.project_id) === String(projectId)).forEach((parcel, i) => {
+            for (const [field, bucket] of Object.entries(parcelFields)) {
+              if (parcel[field]) slots.push({path:parcel[field], bucket, label:parcel.parcel_name || "แปลง", folder:"แปลง/" + (i+1) + "_" + safeName(parcel.parcel_name || "แปลง") + "/" + field.replace(/_path$/, "")});
+            }
+          });
+          if (!slots.length) return;
+          const job = { projectId: String(projectId), kind: "zip", percent: 0, message: "กำลังเตรียม ZIP…" };
+          activeJob = job;
+          updateStatus();
+          let result = "";
+
+          try {
+            const Zip = await loadZip();
+            const zip = new Zip();
+            let total = 0;
+            for (const [index, slot] of slots.entries()) {
+              progress(job, index / slots.length * 80, "กำลังดาวน์โหลด " + (index + 1) + "/" + slots.length + " · " + slot.label);
+              let response;
+              try {
+                response = await supabaseClient.storage.from(slot.bucket).download(slot.path);
+              } catch (_) {
+                throw new Error("ดาวน์โหลด " + slot.label + " ไม่สำเร็จ");
+              }
+              if (!response || response.error || !response.data?.arrayBuffer) throw new Error("ดาวน์โหลด " + slot.label + " ไม่สำเร็จ กรุณาตรวจสอบไฟล์และสิทธิ์");
+              total += response.data.size;
+              if (total > LIMIT) throw new Error("ขนาดเอกสารรวมเกิน 256 MiB กรุณาดาวน์โหลดแยก");
+              zip.file(slot.folder + "/" + safeName(fileName(slot.path)), new Uint8Array(await response.data.arrayBuffer()), { compression: "STORE" });
+            }
+            const archive = await zip.generateAsync({ type: "blob", compression: "STORE", streamFiles: true },
+              (meta) => progress(job, 80 + meta.percent * 0.19, "กำลังจัดไฟล์ ZIP…"));
+            saveArchive(archive, safeName(project.project_name || "โครงการ", "โครงการ") + " - ข้อมูลทั้งโครงการ.zip");
+            result = "ดาวน์โหลดเอกสาร " + slots.length + " ไฟล์เรียบร้อยแล้ว";
+          } catch (error) {
+            result = error instanceof Error ? error.message : "ดาวน์โหลดเอกสารไม่สำเร็จ";
+            void notify(result + "\nระบบจะไม่สร้าง ZIP ที่มีข้อมูลไม่ครบ", "ดาวน์โหลดไม่สำเร็จ", "error");
+          } finally {
+            finish(job, result);
+          }
+        }
+
+        function renderProjectDocuments(project, forceOpen = false) {
+          const host = document.getElementById("projectDetail");
+          if (!host || host.classList.contains("empty")) return;
+          const prior = host.querySelector(".project-documents");
+          const open = forceOpen || (control?.projectId === String(project.id) && control.root.open);
+          if (prior) prior.remove();
+
+          const count = populated(project).length;
+          const root = make("details", "project-documents");
+          root.open = Boolean(open);
+          const summary = make("summary", "project-documents-summary");
+          const title = make("div", "project-documents-title", "เอกสารประจำโครงการ");
+          const number = make("span", "project-documents-count", count + " / " + DOCS.length + " รายการ");
+          summary.append(title, number);
+          const content = make("div", "project-documents-content");
+          const zipButton = button("project-docs-zip", "ดาวน์โหลดเอกสารโครงการ (ZIP)", () => void downloadProjectDocuments(project.id));
+          const bar = make("progress", "project-docs-progress");
+          bar.max = 100;
+          bar.value = 0;
+          bar.hidden = true;
+          bar.setAttribute("aria-label", "ความคืบหน้าการดาวน์โหลดเอกสารโครงการ");
+          const state = make("div", "project-docs-state");
+          state.setAttribute("aria-live", "polite");
+          content.append(zipButton, bar, state);
+          const uploadButtons = [];
+          let previousGroup = null;
+          DOCS.forEach((slot) => {
+            if (slot.group !== previousGroup) {
+              content.appendChild(make("h4", "project-docs-group", slot.group));
+              previousGroup = slot.group;
+            }
+            const row = make("div", "project-docs-row");
+            const info = make("div", "project-docs-info");
+            info.appendChild(make("div", "project-docs-label", slot.label));
+            if (slot.subtitle) info.appendChild(make("div", "project-docs-subtitle", slot.subtitle));
+            const legacy = legacyPath(project, slot);
+            const plan = null;
+            const path = project[slot.field] || legacy || plan;
+            const available = typeof path === "string" && path.trim() !== "";
+            info.appendChild(make("div", "project-docs-file", available ? fileName(path) : "ยังไม่มีไฟล์"));
+            const actions = make("div", "project-docs-actions");
+            if (available) {
+              actions.appendChild(button("project-docs-open", "เปิด", () => void openParcelDocument(path)));
+            }
+            if (plan && plan !== path && plan !== legacy) {
+              actions.appendChild(button("project-docs-open", "เปิดผังตรวจร่วมเดิม", () => void openParcelDocument(plan)));
+            }
+            if (legacy && legacy !== path) {
+              actions.appendChild(button("project-docs-open", "เปิดไฟล์เดิมจากแปลง", () => void openParcelDocument(legacy)));
+            }
+            const upload = button("project-docs-upload", available ? "เปลี่ยน" : "+ เพิ่มไฟล์", () => prepareUpload(project.id, slot));
+            uploadButtons.push(upload);
+            actions.appendChild(upload);
+            row.append(info, actions);
+            content.appendChild(row);
+          });
+          root.append(summary, content);
+          host.appendChild(root);
+          control = { root, projectId: String(project.id), count, zipButton, uploadButtons, progress: bar, status: state, result: "" };
+          updateStatus();
+        }
+
+        // Extend the existing project renderer without rewriting parcel details or original functions.
+        const renderExistingProject = showProjectDetail;
+        showProjectDetail = function (project) {
+          const result = renderExistingProject.apply(this, arguments);
+          selectedProjectId = String(project.id);
+          renderProjectDocuments(getProject(selectedProjectId) || project);
+          return result;
+        };
       })();
     </script>
   </body>

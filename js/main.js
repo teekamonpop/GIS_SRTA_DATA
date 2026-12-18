@@ -559,8 +559,8 @@ function formatThaiArea(squareMeters) {
 
   return {
     squareMeters: squareMeters.toLocaleString("en-US", {
-      minimumFractionDigits: 4,
-      maximumFractionDigits: 4,
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
     }),
 
     thaiArea: rai + " ไร่ - " + ngan + " งาน - " + wa.toFixed(2) + " วา",
