@@ -2,386 +2,519 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <link rel="icon" href="data:,">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Login | SRTAsset GIS</title>
-
+  <link rel="icon" href="data:," />
+  <title>เข้าสู่ระบบ | ระบบภูมิสารสนเทศเพื่อการจัดการข้อมูลที่ดิน</title>
+  <link rel="stylesheet" href="./css/popup.css" />
   <style>
-    * {
-      box-sizing: border-box;
+
+    #survey-login-motion{--red:#852e3b;--redDark:#69212d;--ink:#232c2d;--muted:#68716d;--line:#dde1de;font-family:"IBM Plex Sans Thai","Noto Sans Thai",Tahoma,sans-serif;font-size:14px;color:var(--ink);background:#f6f6f2;border:1px solid #d8dcd9;border-radius:10px;overflow:hidden;color-scheme:light}
+    #survey-login-motion *{box-sizing:border-box}
+    #survey-login-motion button,#survey-login-motion input{font:inherit}
+    #survey-login-motion .login-top{height:55px;background:#fff;border-bottom:1px solid #e0e3df;display:flex;justify-content:space-between;align-items:center;padding:0 24px;gap:10px}
+    #survey-login-motion .brand{display:flex;align-items:center;gap:10px;color:var(--red);font-size:12px;font-weight:700;letter-spacing:.02em}
+    #survey-login-motion .brand-mark{width:25px;height:25px;display:grid;place-items:center;border:1px solid #b27b81;border-radius:3px}
+    #survey-login-motion .brand-mark svg{width:17px;height:17px}
+    #survey-login-motion .demo{font-size:11px;color:var(--muted)}
+    #survey-login-motion .login-layout{display:grid;grid-template-columns:1.12fr 1fr;min-height:475px}
+    #survey-login-motion .instrument-panel{position:relative;padding:28px 26px 16px;overflow:hidden;background:#e9ece5;border-right:1px solid #d2d8d1;display:flex;flex-direction:column}
+    #survey-login-motion .instrument-panel .section-id{font-family:monospace;letter-spacing:.09em;font-size:10px;color:#728076}
+    #survey-login-motion .instrument-panel h2{font-size:24px;line-height:1.4;margin:8px 0 0;font-weight:700;letter-spacing:-.02em;color:#2b3833}
+    #survey-login-motion .instrument-panel p{font-size:12px;margin:6px 0 0;color:#5e6f64}
+    #survey-login-motion .stage{min-height:298px;flex:1;display:flex;position:relative;align-items:center;justify-content:center;overflow:hidden;margin-top:4px}
+    #survey-login-motion canvas{width:100%;height:100%;position:absolute;inset:0}
+    #survey-login-motion .instrument-footer{display:flex;align-items:center;justify-content:space-between;padding-top:9px;border-top:1px solid #cfd7cc;gap:5px;font-size:10px;color:#66756b;font-family:Tahoma,sans-serif}
+    #survey-login-motion .instrument-state{display:flex;align-items:center;gap:6px;white-space:nowrap;color:#526650}
+    #survey-login-motion .status-led{width:7px;height:7px;background:#5e906c;border-radius:50%;display:inline-block}
+    #survey-login-motion .instrument-state.privacy{color:var(--red)}
+    #survey-login-motion .instrument-state.privacy .status-led{background:#9a414c}
+    #survey-login-motion .form-panel{background:#fff;padding:38px clamp(25px,5vw,55px);display:flex;flex-direction:column;justify-content:center;min-width:0}
+    #survey-login-motion .form-panel h3{font-size:24px;margin:0 0 5px;letter-spacing:-.03em;color:#252e2e;font-weight:700}
+    #survey-login-motion .form-panel .description{color:var(--muted);font-size:12px;margin:0 0 25px}
+    #survey-login-motion .field{margin-bottom:16px}
+    #survey-login-motion label.label{display:block;font-size:12px;font-weight:600;margin-bottom:6px}
+    #survey-login-motion .inputwrap{display:flex;align-items:center;border:1px solid #d4dad6;border-radius:5px;background:#fbfcfa;transition:border .18s,box-shadow .18s,transform .18s;min-height:43px}
+    #survey-login-motion .inputwrap:focus-within{border-color:#9b4c55;box-shadow:0 0 0 3px #852e3b12;transform:translateY(-1px)}
+    #survey-login-motion .inputwrap>i,#survey-login-motion .inputwrap>svg{margin-left:12px;width:16px;height:16px;color:#808c83;flex-shrink:0}
+    #survey-login-motion .inputwrap input{min-width:0;width:100%;outline:none;border:0;background:transparent;padding:10px 11px;color:#27312d;font-size:13px}
+    #survey-login-motion .inputwrap input::placeholder{color:#98a19a}
+    #survey-login-motion .reveal{border:none;background:transparent;color:#6e7a70;padding:10px;cursor:inherit;line-height:1}
+    #survey-login-motion .reveal svg{width:17px;height:17px}
+    #survey-login-motion .form-options{display:flex;justify-content:space-between;align-items:center;margin:2px 0 19px;font-size:12px;gap:8px}
+    #survey-login-motion .form-options label{display:flex;gap:7px;align-items:center;color:#626c65}
+    #survey-login-motion input[type=checkbox]{accent-color:var(--red)}
+    #survey-login-motion .help{border:0;background:none;color:var(--red);font-size:12px;cursor:inherit;padding:0}
+    #survey-login-motion .submit{border:1px solid var(--red);border-radius:5px;display:flex;width:100%;align-items:center;justify-content:center;gap:10px;background:var(--red);color:#fff;padding:12px 14px;font-weight:600;font-size:13px;transition:transform .2s,background .18s,box-shadow .2s;cursor:inherit}
+    #survey-login-motion .submit svg{width:17px;height:17px;transition:transform .2s}
+    #survey-login-motion .submit:hover{transform:translateY(-2px);background:var(--redDark);box-shadow:0 5px 12px #69212d25}
+    #survey-login-motion .submit:hover svg{transform:translateX(4px)}
+    #survey-login-motion .submit:active{transform:translateY(0)}
+    #survey-login-motion .submit:focus-visible,#survey-login-motion button:focus-visible{outline:2px solid #a95f64;outline-offset:3px}
+    #survey-login-motion .form-message{min-height:30px;padding-top:9px;font-size:11px;color:var(--muted);line-height:1.5}
+    #survey-login-motion .foot{border-top:1px solid #e5e7e3;padding:12px 0 0;color:#859086;font-size:10px;display:flex;justify-content:space-between;gap:10px}
+    @media(max-width:650px){#survey-login-motion .login-layout{grid-template-columns:1fr}#survey-login-motion .instrument-panel{border-right:none;border-bottom:1px solid #d2d8d1;padding:20px 20px 12px}#survey-login-motion .instrument-panel h2{font-size:20px}#survey-login-motion .stage{min-height:245px}#survey-login-motion .form-panel{padding:25px 23px}#survey-login-motion .login-top{padding:0 13px}}
+    @media(prefers-reduced-motion:reduce){#survey-login-motion *{transition:none!important}}
+  
+    html, body { margin:0; min-height:100%; }
+    body { background:#e9ece5; }
+    #survey-login-motion { min-height:100vh; border:0; border-radius:0; font-family:"IBM Plex Sans Thai","Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif; }
+    #survey-login-motion .login-top { height:60px; padding:0 clamp(20px,4vw,54px); border-bottom:2px solid #852e3b; }
+    #survey-login-motion .brand {font-size:14px}
+    #survey-login-motion .login-layout {min-height:calc(100vh - 60px);grid-template-columns:1.12fr 1fr;}
+    #survey-login-motion .instrument-panel {padding:clamp(28px,5vw,70px) clamp(28px,5vw,70px) 28px;}
+    #survey-login-motion .instrument-panel h1 {font-size:clamp(24px,3vw,43px);line-height:1.35;margin:12px 0 0;color:#2b3833;font-weight:700;letter-spacing:-.025em;}
+    #survey-login-motion .instrument-panel p {font-size:clamp(14px,1.2vw,17px);margin-top:11px}
+    #survey-login-motion .stage {min-height:330px;}
+    #survey-login-motion .section-id {font-size:12px;}
+    #survey-login-motion .instrument-footer {font-size:12px;padding-top:15px;}
+    #survey-login-motion .form-panel {padding:44px clamp(26px,5.5vw,78px);}
+    #survey-login-motion .form-card {width:100%;max-width:440px;margin:auto;}
+    #survey-login-motion .form-panel h2 {font-size:32px;line-height:1.3;margin:0 0 8px;letter-spacing:-.025em;color:#252e2e;font-weight:700;}
+    #survey-login-motion .form-panel .description {font-size:15px;margin-bottom:30px;}
+    #survey-login-motion .field {margin-bottom:22px;}
+    #survey-login-motion label.label {font-size:14px;margin-bottom:8px;}
+    #survey-login-motion .inputwrap {min-height:54px;}
+    #survey-login-motion .inputwrap input {font-size:16px;min-height:52px;padding:12px 14px;}
+    #survey-login-motion .form-options {font-size:14px;margin:4px 0 25px;}
+    #survey-login-motion .form-options input {width:17px;height:17px}
+    #survey-login-motion .help {font-size:14px;cursor:pointer;text-decoration:none;}
+    #survey-login-motion button {cursor:pointer;}
+    #survey-login-motion .submit {min-height:54px;font-size:16px;}
+    #survey-login-motion .foot {font-size:12px;padding-top:16px;}
+    #survey-login-motion .form-message {min-height:42px;color:#852e3b;font-size:13px;}
+    #survey-login-motion .field-icon {width:18px;height:18px;flex:0 0 18px;display:block;margin-left:15px;position:relative;color:#727e75;}
+    #survey-login-motion .icon-user:before {content:"";position:absolute;left:6px;top:0;height:6px;width:6px;border:1.5px solid currentColor;border-radius:50%;}
+    #survey-login-motion .icon-user:after {content:"";position:absolute;bottom:0;left:2px;height:8px;width:14px;border:1.5px solid currentColor;border-radius:7px 7px 2px 2px;}
+    #survey-login-motion .icon-lock:before {content:"";position:absolute;left:4px;top:0;height:8px;width:10px;border:1.5px solid currentColor;border-radius:6px 6px 0 0;}
+    #survey-login-motion .icon-lock:after {content:"";position:absolute;left:2px;bottom:0;height:11px;width:14px;border:1.5px solid currentColor;border-radius:2px;background:#fbfcfa;}
+    #survey-login-motion .icon-crosshair {width:15px;height:15px;border:1px solid currentColor;border-radius:50%;position:relative;}
+    #survey-login-motion .icon-crosshair:before,#survey-login-motion .icon-crosshair:after {content:"";position:absolute;background:currentColor;top:50%;left:50%;transform:translate(-50%,-50%);}
+    #survey-login-motion .icon-crosshair:before {width:21px;height:1px;}
+    #survey-login-motion .icon-crosshair:after {width:1px;height:21px;}
+    #survey-login-motion .reveal {display:grid;place-items:center;min-width:48px;min-height:48px;}
+    #survey-login-motion .icon-eye {width:17px;height:12px;border:1.5px solid currentColor;border-radius:70% 22% 70% 22%;transform:rotate(45deg);position:relative;}
+    #survey-login-motion .icon-eye:before {content:"";position:absolute;inset:3px;margin:auto;width:5px;height:5px;border:1px solid currentColor;border-radius:50%;}
+    #survey-login-motion .reveal[aria-pressed="true"] .icon-eye:after {content:"";position:absolute;height:1.5px;width:20px;top:5px;left:-3px;background:currentColor;transform:rotate(-80deg);}
+    #survey-login-motion .submit-arrow {font:20px/1 Arial,sans-serif;transition:transform .2s;}
+    #survey-login-motion .submit:hover .submit-arrow {transform:translateX(5px);}
+    #survey-login-motion .submit:disabled {opacity:.7;cursor:wait;transform:none;}
+    @media(max-width:760px) {
+      #survey-login-motion .login-layout {grid-template-columns:1fr;display:flex;flex-direction:column;}
+      #survey-login-motion .login-top {height:48px;padding:0 18px;}
+      #survey-login-motion .instrument-panel {padding:21px 22px 13px;border-right:0;border-bottom:1px solid #d2d8d1;}
+      #survey-login-motion .instrument-panel h1 {font-size:24px;}
+      #survey-login-motion .instrument-panel p {font-size:13px;margin-top:6px;}
+      #survey-login-motion .stage {min-height:245px;margin-top:2px;}
+      #survey-login-motion .instrument-footer {font-size:11px;padding-top:8px;}
+      #survey-login-motion .form-panel {padding:30px 23px 36px;}
+      #survey-login-motion .form-panel h2 {font-size:26px;}
+      #survey-login-motion .form-panel .description {font-size:14px;margin-bottom:22px;}
+      #survey-login-motion .field {margin-bottom:15px;}
+      #survey-login-motion .form-options {margin-bottom:18px;}
     }
+    @media(prefers-reduced-motion:reduce){#survey-login-motion *{transition:none!important;animation:none!important}}
 
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: Arial, Tahoma, sans-serif;
-      background: linear-gradient(135deg, #7a0000, #120000);
-      overflow: hidden;
+    /* การเคลื่อนไหวที่นุ่มนวล โดยยังคงโครงหน้าเดิม */
+    #survey-login-motion {
+      --motion-ease:cubic-bezier(.22,.68,.22,1);
     }
-
-    .login-page {
-      min-height: 100vh;
-      display: grid;
-      grid-template-columns: 1.1fr 0.9fr;
+    #survey-login-motion .instrument-panel {
+      background:radial-gradient(ellipse at 55% 57%,#f0f2eb 0%,#e9ece5 67%,#e5e9e1 100%);
     }
-
-.hero {
-  position: relative;
-  padding: 54px 70px;
-  color: white;
-  background:
-    linear-gradient(
-      90deg,
-      rgba(120,0,0,0.94),
-      rgba(120,0,0,0.72),
-      rgba(20,0,0,0.35)
-    ),
-    url("https://images.unsplash.com/photo-1473445197457-7f5a217b6b1a?auto=format&fit=crop&w=1600&q=80");
-  background-size: cover;
-  background-position: center;
-}
-
-.hero::after {
-  display: none;
-}
-
-    .hero-content {
-      position: relative;
-      z-index: 1;
-      max-width: 620px;
-      padding-top: 130px;
+    #survey-login-motion .inputwrap {
+      transition:border-color 260ms var(--motion-ease),box-shadow 300ms var(--motion-ease),background-color 260ms var(--motion-ease),transform 300ms var(--motion-ease);
     }
-
-    .brand-logo {
-      position: relative;
-      z-index: 2;
-      width: 280px;
-      background: rgba(255,255,255,0.95);
-      padding: 14px 18px;
-      border-radius: 14px;
-      box-shadow: 0 14px 35px rgba(0,0,0,0.25);
+    #survey-login-motion .inputwrap:hover {border-color:#b8c2bb;background:#fff;}
+    #survey-login-motion .inputwrap:focus-within {
+      border-color:#9b4c55;background:#fff;
+      box-shadow:0 0 0 4px #852e3b0d,0 3px 12px #292b2909;
+      transform:translateY(-1px);
     }
-
-    .brand-logo img {
-      width: 100%;
-      display: block;
+    #survey-login-motion .field-icon,#survey-login-motion .status-led {
+      transition:color 250ms var(--motion-ease),background-color 250ms var(--motion-ease);
     }
-
-    h1 {
-      margin: 0 0 14px;
-      font-size: 42px;
-      line-height: 1.25;
-      font-weight: 900;
-      white-space: nowrap;
+    #survey-login-motion .inputwrap:focus-within .field-icon {color:var(--red);}
+    #survey-login-motion .instrument-state {transition:color 260ms var(--motion-ease);}
+    #survey-login-motion .submit {
+      transition:transform 300ms var(--motion-ease),box-shadow 300ms var(--motion-ease),background-color 280ms var(--motion-ease);
     }
-
-    .subtitle {
-      font-size: 25px;
-      line-height: 1.5;
-      margin-bottom: 26px;
-    }
-
-    .line {
-      width: 78px;
-      height: 4px;
-      background: #ffffff;
-      margin: 28px 0;
-      border-radius: 99px;
-    }
-
-    .desc {
-      font-size: 17px;
-      line-height: 1.8;
-      max-width: 520px;
-      color: rgba(255,255,255,0.9);
-    }
-
-    .features {
-      position: absolute;
-      left: 70px;
-      bottom: 62px;
-      z-index: 2;
-      display: flex;
-      gap: 34px;
-    }
-
-    .feature {
-      width: 130px;
-      color: white;
-      text-align: center;
-      border-right: 1px solid rgba(255,255,255,0.35);
-      padding-right: 28px;
-    }
-
-    .feature:last-child {
-      border-right: none;
-    }
-
-    .feature-icon {
-      font-size: 34px;
-      margin-bottom: 8px;
-    }
-
-    .feature b {
-      display: block;
-      font-size: 17px;
-      margin-bottom: 4px;
-    }
-
-    .feature span {
-      font-size: 12px;
-      color: rgba(255,255,255,0.78);
-    }
-
-    .login-side {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 42px;
-      background:
-        radial-gradient(circle at top right, rgba(255,255,255,0.18), transparent 35%),
-        linear-gradient(135deg, #f9fafb, #ffffff);
-    }
-
-    .login-card {
-      width: 100%;
-      max-width: 520px;
-      background: rgba(255,255,255,0.96);
-      padding: 54px 48px;
-      border-radius: 22px;
-      box-shadow: 0 30px 70px rgba(0,0,0,0.22);
-    }
-
-    .card-logo {
-      width: 260px;
-      margin: 0 auto 28px;
-    }
-
-    .card-logo img {
-      width: 100%;
-      display: block;
-    }
-
-    .login-card h2 {
-      margin: 0;
-      text-align: center;
-      font-size: 34px;
-      color: #111827;
-    }
-
-    .login-card p {
-      text-align: center;
-      margin: 10px 0 32px;
-      color: #6b7280;
-      font-size: 16px;
-    }
-
-    label {
-      display: block;
-      margin: 18px 0 8px;
-      font-size: 15px;
-      font-weight: 700;
-      color: #111827;
-    }
-
-    .input-wrap {
-      position: relative;
-    }
-
-    .input-wrap span {
-      position: absolute;
-      left: 15px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: #6b7280;
-      font-size: 18px;
-    }
-
-    input {
-      width: 100%;
-      height: 54px;
-      padding: 0 16px 0 48px;
-      border: 1px solid #d1d5db;
-      border-radius: 11px;
-      font-size: 16px;
-      outline: none;
-    }
-
-    input:focus {
-      border-color: #8b0000;
-      box-shadow: 0 0 0 4px rgba(139,0,0,0.08);
-    }
-
-    .row {
-      margin: 18px 0 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 14px;
-    }
-
-    .remember {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      color: #374151;
-    }
-
-    .remember input {
-      width: 16px;
-      height: 16px;
-      accent-color: #8b0000;
-    }
-
-    .forgot {
-      color: #8b0000;
-      font-weight: 700;
-      text-decoration: none;
-    }
-
-    button {
-      width: 100%;
-      height: 56px;
-      border: none;
-      border-radius: 11px;
-      background: linear-gradient(135deg, #8b0000, #b51212);
-      color: white;
-      font-size: 17px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 12px 24px rgba(139,0,0,0.28);
-    }
-
-    button:hover {
-      transform: translateY(-1px);
-    }
-
-    #login-message {
-      margin-top: 16px;
-      font-size: 14px;
-      color: #b00000;
-      text-align: center;
-    }
-
-    .version {
-      margin-top: 26px;
-      text-align: center;
-      color: #9ca3af;
-      font-size: 12px;
-    }
-
-    @media (max-width: 900px) {
-      .login-page {
-        grid-template-columns: 1fr;
+    #survey-login-motion .submit:hover {transform:translateY(-3px);box-shadow:0 7px 18px #69212d24;}
+    #survey-login-motion .submit:active {transform:translateY(0) scale(.988);}
+    #survey-login-motion .submit-arrow {transition:transform 300ms var(--motion-ease);}
+    #survey-login-motion .reveal {transition:color 250ms var(--motion-ease),transform 250ms var(--motion-ease);}
+    #survey-login-motion .reveal:hover {transform:scale(1.08);color:var(--red);}
+    @media(prefers-reduced-motion:no-preference) {
+      #survey-login-motion .form-card {animation:loginSoftArrival 600ms var(--motion-ease) both;}
+      @keyframes loginSoftArrival {
+        from {opacity:0;transform:translateY(9px);}
+        to {opacity:1;transform:translateY(0);}
       }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      #survey-login-motion *{transition:none!important;animation:none!important;}
+      #survey-login-motion .submit:hover,#survey-login-motion .submit:active,
+      #survey-login-motion .reveal:hover,#survey-login-motion .inputwrap:focus-within {transform:none;}
+    }
 
-      .hero {
-        display: none;
-      }
+    /* หัวเรื่องภาษาไทยบรรทัดเดียว ปรับขนาดตามพื้นที่จริง */
+    #survey-login-motion .survey-heading {
+      container-type:inline-size;
+      min-width:0;
+      margin:0 0 18px;
+    }
+    #survey-login-motion .instrument-panel .survey-heading h1 {
+      margin:0;
+      font-size:clamp(14px,2.1vw,30px);
+      font-size:clamp(14px,4.65cqi,30px);
+      line-height:1.5;
+      font-weight:600;
+      letter-spacing:normal;
+      color:#26352f;
+      white-space:nowrap;
+    }
+    @media(max-width:760px) {
+      #survey-login-motion .survey-heading {margin-bottom:10px;}
+    }
+    /* หน้าจอเล็กมากให้ตัดบรรทัดได้เพื่อไม่ให้ตัวอักษรเล็กจนอ่านยาก */
+    @media(max-width:319px) {
+      #survey-login-motion .instrument-panel .survey-heading h1 {white-space:normal;font-size:14px;overflow-wrap:anywhere;}
+    }
 
-      body {
-        overflow: auto;
-      }
-
-      .login-side {
-        min-height: 100vh;
-      }
+    /* Typography and composition */
+    #survey-login-motion .survey-heading {
+      margin-bottom:12px;
+      padding-bottom:19px;
+      border-bottom:1px solid #cdd5ca;
+    }
+    #survey-login-motion .survey-heading .english-name {
+      margin:5px 0 0;
+      color:#637066;
+      font:400 clamp(12px,1.02vw,15px)/1.4 "IBM Plex Sans Thai","Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif;
+      letter-spacing:.01em;
+    }
+    #survey-login-motion .stage {
+      min-height:320px;
+      margin:0;
+      isolation:isolate;
+    }
+    #survey-login-motion .survey-modules {
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      align-items:center;
+      margin-top:8px;
+      padding:14px 0 15px;
+      border-top:1px solid #ced6cb;
+    }
+    #survey-login-motion .survey-module {
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      gap:8px;
+      min-width:0;
+      padding:3px 5px;
+      color:#536157;
+      font-size:clamp(11px,1vw,14px);
+      line-height:1.45;
+    }
+    #survey-login-motion .survey-module+.survey-module {border-left:1px solid #cfd7cc;}
+    #survey-login-motion .module-icon {
+      display:block;
+      width:17px;
+      height:17px;
+      position:relative;
+      flex-shrink:0;
+      color:#6c796d;
+    }
+    #survey-login-motion .module-map {border:1px solid currentColor;border-radius:2px;}
+    #survey-login-motion .module-map:before {
+      content:"";position:absolute;left:7px;top:0;bottom:0;border-left:1px solid currentColor;transform:skewY(-30deg);
+    }
+    #survey-login-motion .module-map:after {
+      content:"";position:absolute;left:0;right:0;top:7px;border-top:1px solid currentColor;transform:skewX(-25deg);
+    }
+    #survey-login-motion .module-parcel {
+      width:16px;height:14px;border:1px solid currentColor;transform:skewY(-12deg) rotate(-4deg);
+    }
+    #survey-login-motion .module-parcel:after {
+      content:"";position:absolute;top:0;bottom:0;left:7px;border-left:1px solid currentColor;
+    }
+    #survey-login-motion .module-doc {width:13px;height:17px;border:1px solid currentColor;border-radius:1px;}
+    #survey-login-motion .module-doc:after {
+      content:"";position:absolute;left:3px;right:3px;top:5px;height:3px;border-top:1px solid currentColor;border-bottom:1px solid currentColor;
+    }
+    #survey-login-motion .instrument-footer {
+      gap:9px;
+      flex-wrap:wrap;
+      padding-top:11px;
+    }
+    #survey-login-motion .instrument-footer .diagram-caption {
+      color:#7a867a;font-size:11px;
+    }
+    #survey-login-motion .form-panel h2 {position:relative;padding-bottom:15px;margin-bottom:10px;}
+    #survey-login-motion .form-panel h2:after {
+      content:"";position:absolute;left:0;bottom:0;width:33px;height:2px;background:#852e3b;
+    }
+    #survey-login-motion .form-message:empty {min-height:30px;}
+    @media(max-width:760px) {
+      #survey-login-motion .survey-heading {padding-bottom:11px;margin-bottom:4px;}
+      #survey-login-motion .survey-modules {padding:9px 0;margin-top:3px;}
+      #survey-login-motion .survey-module {gap:5px;}
+      #survey-login-motion .module-icon {transform:scale(.9);}
+      #survey-login-motion .stage {min-height:245px;}
+      #survey-login-motion .instrument-footer .diagram-caption {display:none;}
+    }
+    @media(max-width:370px) {
+      #survey-login-motion .survey-module {font-size:10px;gap:4px;}
+      #survey-login-motion .instrument-footer {font-size:10px;}
     }
   </style>
-    <link rel="stylesheet" href="./css/popup.css" />
-  </head>
-
+</head>
 <body>
-
-  <div class="login-page">
-
-    <section class="hero">
-      <div class="brand-logo">
-        <img src="./Logo.png" alt="SRT Asset Logo">
+<div id="survey-login-motion">
+  <div class="login-top"><div class="brand"><span class="brand-mark"><span class="icon-crosshair" aria-hidden="true"></span></span> LAND GIS</div><span class="demo">งานสำรวจที่ดิน</span></div>
+  <div class="login-layout">
+    <section class="instrument-panel">
+      <div class="survey-heading">
+        <h1>ระบบภูมิสารสนเทศเพื่อการจัดการข้อมูลที่ดิน</h1>
+        <p class="english-name" lang="en">(Land Information Management GIS)</p>
       </div>
-
-      <div class="hero-content">
-        <h1>ระบบแผนที่เพื่อการบริหารจัดการที่ดิน</h1>
-        <div class="subtitle">
-          DataBase GIS Platform
-        </div>
-
-        <div class="line"></div>
-
-        <div class="desc">
-          เชื่อมโยงข้อมูลเชิงพื้นที่ เพื่อการจัดเก็บข้อมูล บริหารจัดการ
-          และใช้ประโยชน์อย่างมีประสิทธิภาพ
-        </div>
+      <div class="stage"><canvas id="survey-instrument" role="img" aria-label="กล้องสำรวจจำลองบนขาตั้ง หันตามเมาส์และหันหนีเมื่อพิมพ์รหัสผ่าน"></canvas></div>
+      <div class="survey-modules" aria-label="ประเภทข้อมูลในระบบ">
+        <div class="survey-module"><span class="module-icon module-map" aria-hidden="true"></span><span>แผนที่และพิกัด</span></div>
+        <div class="survey-module"><span class="module-icon module-parcel" aria-hidden="true"></span><span>ทะเบียนแปลง</span></div>
+        <div class="survey-module"><span class="module-icon module-doc" aria-hidden="true"></span><span>เอกสารสำรวจ</span></div>
       </div>
-
-      <div class="features">
-        <div class="feature">
-          <div class="feature-icon">🛡️</div>
-          <b>ปลอดภัย</b>
-          <span>มั่นใจทุกการใช้งาน</span>
-        </div>
-
-        <div class="feature">
-          <div class="feature-icon">⚡</div>
-          <b>รวดเร็ว</b>
-          <span>เข้าถึงข้อมูลทันที</span>
-        </div>
-
-        <div class="feature">
-          <div class="feature-icon">🗂️</div>
-          <b>เชื่อมโยงข้อมูล</b>
-          <span>ครบถ้วนเป็นระบบ</span>
-        </div>
-      </div>
+      <div class="instrument-footer"><span>UTM / WGS 84</span><span class="diagram-caption">ภาพประกอบงานรังวัด</span><span id="instrument-state" class="instrument-state"><span class="status-led"></span><span id="instrument-label">พร้อมสำรวจ</span></span></div>
     </section>
-
-    <section class="login-side">
-      <div class="login-card">
-
-        <div class="card-logo">
-          <img src="./Logo.png" alt="SRT Asset Logo">
+    <section class="form-panel">
+      <div class="form-card"><h2>เข้าสู่ระบบ</h2>
+      <p class="description">กรอกอีเมลและรหัสผ่านเพื่อเข้าสู่ระบบ</p>
+      <div id="survey-login-form" role="form" aria-label="เข้าสู่ระบบ">
+        <div class="field">
+          <label class="label" for="email">ชื่อผู้ใช้</label>
+          <div class="inputwrap"><span class="field-icon icon-user" aria-hidden="true"></span><input id="email" type="email" name="email" placeholder="กรอกอีเมลผู้ใช้" autocomplete="username"></div>
         </div>
-
-        <h2>เข้าสู่ระบบ</h2>
-        <p>กรุณาเข้าสู่ระบบเพื่อใช้งาน</p>
-
-        <label>ชื่อผู้ใช้</label>
-        <div class="input-wrap">
-          <span>👤</span>
-          <input id="email" type="email" placeholder="กรอกอีเมลผู้ใช้" />
+        <div class="field">
+          <label class="label" for="password">รหัสผ่าน</label>
+          <div class="inputwrap"><span class="field-icon icon-lock" aria-hidden="true"></span><input id="password" type="password" name="password" placeholder="กรอกรหัสผ่าน" autocomplete="current-password"><button type="button" class="reveal cursor-interaction" id="login-reveal" aria-label="แสดงรหัสผ่าน" aria-pressed="false"><span class="icon-eye" aria-hidden="true"></span></button></div>
         </div>
-
-        <label>รหัสผ่าน</label>
-        <div class="input-wrap">
-          <span>🔒</span>
-          <input id="password" type="password" placeholder="กรอกรหัสผ่าน" />
-        </div>
-
-        <div class="row">
-          <label class="remember">
-            <input type="checkbox" checked>
-            จดจำการเข้าสู่ระบบ
-          </label>
-
-          <a class="forgot" href="#">ลืมรหัสผ่าน?</a>
-        </div>
-
-        <button id="login-button" type="button">
-          เข้าสู่ระบบ
-        </button>
-
-        <div id="login-message"></div>
-
-        <div class="version">
-          Database GIS Version 1.0
-        </div>
-
+        <div class="form-options"><label><input type="checkbox" checked> จดจำการเข้าสู่ระบบ</label><a class="help" href="#">ลืมรหัสผ่าน?</a></div>
+        <button class="submit cursor-interaction" id="login-button" type="button">เข้าสู่ระบบ <span class="submit-arrow" aria-hidden="true">→</span></button>
+        <p class="form-message" id="login-message" aria-live="polite"></p>
       </div>
-    </section>
-
+      <div class="foot"><span>สำหรับผู้มีสิทธิ์ใช้งานระบบ</span><span>Version 1.0</span></div>
+    </div></section>
   </div>
+</div>
+<script>
 
+(()=>{
+ const root=document.getElementById('survey-login-motion'), $=s=>root.querySelector(s);
+ const c=$('#survey-instrument'),ctx=c.getContext('2d');
+ const pass=$('#password'),user=$('#email'),label=$('#instrument-label'),state=$('#instrument-state');
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let yaw=.15,pitch=0,tx=.15,ty=0,privateMode=false,raf=0,lastFrame=0;
+ let yawVelocity=0,pitchVelocity=0,reticleAlpha=1,privacyBlend=0;
+ let reticleX=84,reticleY=-64,goalX=84,goalY=-64;
+ let reticleVX=0,reticleVY=0;
+ const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+ function sceneBounds(){
+   const w=c.clientWidth,h=c.clientHeight,scale=Math.min(w/440,h/310);
+   if(!scale)return {scale:1,minX:-206,maxX:206,minY:-145,maxY:137};
+   return {scale,minX:-w/(2*scale)+15,maxX:w/(2*scale)-15,
+     minY:-(h/2+4)/scale+15,maxY:(h/2-4)/scale-15};
+ }
+ function pointerToScene(clientX,clientY){
+   const r=c.getBoundingClientRect(),b=sceneBounds();
+   if(!r.width||!r.height)return {x:goalX,y:goalY};
+   // ใช้ระบบพิกัดเดียวกับ draw(): จุดกำเนิดตรงกลาง canvas และคูณ scale
+   const localX=(clientX-r.left)*c.clientWidth/r.width;
+   const localY=(clientY-r.top)*c.clientHeight/r.height;
+   return {x:clamp((localX-c.clientWidth/2)/b.scale,b.minX,b.maxX),
+     y:clamp((localY-c.clientHeight/2-4)/b.scale,b.minY,b.maxY)};
+ }
+ // สปริงแบบ critical damping: ความเร็วต่อเนื่องและไม่ขึ้นกับอัตราเฟรม
+ function damp(value,velocity,target,dt,omega){
+   const displacement=value-target;
+   const b=velocity+omega*displacement;
+   const decay=Math.exp(-omega*dt);
+   return [target+(displacement+b*dt)*decay,(velocity-omega*b*dt)*decay];
+ }
+ const blend=(a,b,dt,speed)=>b+(a-b)*Math.exp(-speed*dt);
+ function rr(x,y,w,h,r,fill,stroke,lw=1){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke()}}
+ function line(x,y,X,Y,col,width=1){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.strokeStyle=col;ctx.lineWidth=width;ctx.stroke()}
+ function ellipse(x,y,rx,ry,fill,stroke,w=1){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=w;ctx.stroke()}}
+ function poly(pts,fill,stroke,w=1){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=w;ctx.stroke()}}
+ function draw(){
+   const W=c.clientWidth,H=c.clientHeight;if(!W||!H)return;
+   const device=Math.min(devicePixelRatio||1,2);
+   if(c.width!==Math.round(W*device)||c.height!==Math.round(H*device)){c.width=Math.round(W*device);c.height=Math.round(H*device)}
+   ctx.setTransform(device,0,0,device,0,0);ctx.clearRect(0,0,W,H);
+   const scale=Math.min(W/440,H/310);ctx.save();ctx.translate(W/2,H/2+4);ctx.scale(scale,scale);
+   // ผังประกอบจำลอง: กริดย่อย เส้นกริดหลัก และขอบเขตแปลง
+   const left=-W/(2*scale),right=W/(2*scale);
+   const top=-(H/2+4)/scale,bottom=(H/2-4)/scale;
+   ctx.save();
+   for(let i=Math.ceil(left/22)*22;i<=right;i+=22){
+     const major= Math.round(i/22)%5===0;
+     line(i,top,i,bottom,major?'#c4cfc3':'#d7dfd3',major?.65:.43);
+   }
+   for(let i=Math.ceil(top/22)*22;i<=bottom;i+=22){
+     const major=Math.round(i/22)%5===0;
+     line(left,i,right,i,major?'#c4cfc3':'#d7dfd3',major?.65:.43);
+   }
+   // แนวอ้างอิงและแนวแบ่งขอบเขตอยู่ห่างตัวกล้อง
+   ctx.setLineDash([4,5]);
+   line(-192,82,186,-72,'#b1bfaf',.8);
+   line(-152,-92,174,106,'#b8c5b6',.8);
+   ctx.setLineDash([]);
+   const parcelWest=[[-199,101],[-154,76],[-113,57],[-77,82],[-67,107],[-147,139]];
+   const parcelEast=[[108,-112],[177,-132],[194,-101],[184,-71],[124,-52]];
+   poly(parcelWest,'#c4d0be25','#9cae99',.9);
+   poly(parcelEast,'#c4d0be30','#9cae99',.9);
+   line(-154,76,-136,108,'#aebdaa',.7);line(-136,108,-113,132,'#aebdaa',.7);
+   line(151,-124,163,-68,'#aebdaa',.7);
+   parcelWest.forEach(([x,y])=>ellipse(x,y,1.9,1.9,'#f3f5ef','#91a18e',.8));
+   parcelEast.forEach(([x,y])=>ellipse(x,y,1.9,1.9,'#f3f5ef','#91a18e',.8));
+   // จุดควบคุมและเครื่องหมายทิศเหนือขนาดเล็ก
+   ctx.font='10px monospace';
+   ctx.fillStyle='#859584';ctx.fillText('P01',-192,70);ctx.fillText('P02',150,-103);
+   ellipse(-155,-68,4.3,4.3,'#e9eee5','#95a693',1);
+   line(-163,-68,-147,-68,'#95a693',.7);line(-155,-76,-155,-60,'#95a693',.7);
+   ctx.fillStyle='#82917f';ctx.fillText('CP01',-174,-82);
+   if(right>185&&bottom>100){
+     const nx=right-25,ny=top+29;
+     poly([[nx,ny-10],[nx-4.5,ny+5],[nx,ny+2],[nx+4.5,ny+5]],'#7e8c7d','#7e8c7d',.5);
+     ctx.font='9px monospace';ctx.fillStyle='#7c897c';ctx.fillText('N',nx-2.8,ny-15);
+   }
+   ctx.restore();
+   // ขาตั้งอลูมิเนียมแบบ telescopic
+   ellipse(0,132,94,12,'#82907c12');ellipse(0,131,77,7,'#82907c20');
+   line(-7,6,-74,119,'#43504a',13);line(-9,9,-73,116,'#a4aba0',8);line(-45,72,-73,119,'#6f7c6f',6);
+   line(6,6,71,119,'#43504a',13);line(8,9,70,116,'#a4aba0',8);line(45,72,70,119,'#6f7c6f',6);
+   line(0,8,-4,130,'#43504a',13);line(0,9,-4,127,'#c0c3b4',7);line(-2,82,-4,130,'#718072',6);
+   [[-73,119],[71,119],[-4,130]].forEach(([x,y])=>rr(x-7,y-2,14,5,1,'#39483e'));
+   [[-47,72],[47,72],[-2,81]].forEach(([x,y])=>rr(x-7,y-4,14,8,2,'#38473f'));
+   ellipse(0,7,29,8,'#33413b');rr(-22,-6,44,12,4,'#53635a','#33413b',1);ellipse(0,-6,27,7,'#7b897d','#39483e',1);
+   // ฐานหมุน และตัวกล้องสำรวจสีแดงเลือดนก
+   rr(-25,-18,50,13,3,'#263831','#202e29',1);ellipse(0,-18,25,5,'#75837a');
+   ctx.save();ctx.translate(yaw*9,-56);
+   ctx.rotate(yaw*.022+pitch*.012);
+   ctx.scale(1-Math.abs(yaw)*.17,1);
+   rr(-47,-49,92,82,12,'#76323c','#562c34',1.6);
+   poly([[33,-44],[50,-34],[50,21],[32,32]],'#55232c','#52232d',1.1);
+   const housing=ctx.createLinearGradient(-42,-45,42,34);
+   housing.addColorStop(0,'#ae646b');housing.addColorStop(.50,'#98505a');housing.addColorStop(1,'#78323e');
+   rr(-42,-45,78,78,9,housing);
+   const front=ctx.createLinearGradient(-38,-41,32,28);
+   front.addColorStop(0,'#a75b64');front.addColorStop(1,'#88414b');
+   rr(-38,-41,70,69,7,front);
+   // Handle
+   rr(-37,-63,72,25,7,'#374842','#2c3a34',1);
+   rr(-24,-57,47,12,4,'#e2e7df');
+   // Optical yoke
+   rr(-38,-34,67,49,9,'#c9d2c3','#a8b4a6',1.3);
+   ctx.save();ctx.translate(yaw*13,pitch*7-9);ctx.scale(Math.max(.38,1-Math.abs(yaw)*.40),1);
+   ellipse(0,0,23,23,'#3b4b42','#1d2d26',1.5);
+   ellipse(0,0,18,18,'#172b2b','#81918b',1.8);
+   const lens=ctx.createRadialGradient(-6,-7,2,0,0,18);lens.addColorStop(0,'#789f91');lens.addColorStop(.38,'#476f67');lens.addColorStop(1,'#14282a');
+   ellipse(0,0,14,14,lens,'#102126',1);
+   ellipse(-5,-5,5,3,'#c6e5d999');
+   line(-7,0,7,0,'#c0dcd0aa',.8);line(0,-7,0,7,'#c0dcd0aa',.8);
+   ctx.restore();
+   rr(-31,17,25,10,2,'#303e37');rr(-28,19,18,5,1,'#b4ccb0');ellipse(18,22,4,4,'#a3d09c');ctx.save();ctx.globalAlpha=privacyBlend;ellipse(18,22,4,4,'#e5af58');ctx.restore();
+   ctx.restore();
+   // เล็งไปที่เมาส์เฉพาะตอนที่ไม่ได้พิมพ์รหัสผ่าน
+   if(reticleAlpha>.004){
+     ctx.save();
+     ctx.globalAlpha=reticleAlpha;
+     const bounds=sceneBounds();
+     const endX=clamp(reticleX,bounds.minX,bounds.maxX);
+     const endY=clamp(reticleY,bounds.minY,bounds.maxY);
+     // เส้นเล็งเริ่มด้านที่เป้าหมายอยู่ ไม่ยึดไว้ทางขวาของตัวกล้อง
+     const lensX=yaw*9+yaw*13*(1-Math.abs(yaw)*.17),lensY=-65+pitch*7;
+     const dx=endX-lensX,dy=endY-lensY,distance=Math.hypot(dx,dy);
+     if(distance>58){
+       ctx.setLineDash([3,5]);
+       line(lensX+dx/distance*45,lensY+dy/distance*45,
+         endX-dx/distance*11,endY-dy/distance*11,'#9a505b88',1);
+       ctx.setLineDash([]);
+     }
+     ellipse(endX,endY,9,9,'#ffffff00','#9a505b',.8);
+     line(endX-14,endY,endX-5,endY,'#9a505b',1);
+     line(endX+5,endY,endX+14,endY,'#9a505b',1);
+     line(endX,endY-14,endX,endY-5,'#9a505b',1);
+     line(endX,endY+5,endX,endY+14,'#9a505b',1);
+     ctx.restore();
+   }
+   ctx.restore();
+ }
+ function schedule(){
+   if(!raf){lastFrame=0;raf=requestAnimationFrame(tick);}
+ }
+ function tick(now){
+   raf=0;
+   const dt=lastFrame ? Math.min(.05,Math.max(.001,(now-lastFrame)/1000)) : 1/60;
+   lastFrame=now;
+   const alphaTarget=privateMode?0:1,privacyTarget=privateMode?1:0;
+   if(reduce){
+     yaw=tx;pitch=ty;yawVelocity=0;pitchVelocity=0;
+     reticleX=goalX;reticleY=goalY;reticleVX=0;reticleVY=0;
+     reticleAlpha=alphaTarget;privacyBlend=privacyTarget;
+   }
+   else{
+     [yaw,yawVelocity]=damp(yaw,yawVelocity,tx,dt,10.5);
+     [pitch,pitchVelocity]=damp(pitch,pitchVelocity,ty,dt,10.5);
+     [reticleX,reticleVX]=damp(reticleX,reticleVX,goalX,dt,17);
+     [reticleY,reticleVY]=damp(reticleY,reticleVY,goalY,dt,17);
+     reticleAlpha=blend(reticleAlpha,alphaTarget,dt,10);
+     privacyBlend=blend(privacyBlend,privacyTarget,dt,9);
+   }
+   const settled=Math.abs(yaw-tx)<.0015&&Math.abs(pitch-ty)<.0015&&Math.abs(yawVelocity)<.012&&Math.abs(pitchVelocity)<.012&&Math.abs(reticleAlpha-alphaTarget)<.003&&Math.abs(privacyBlend-privacyTarget)<.003
+     &&Math.abs(reticleX-goalX)<.18&&Math.abs(reticleY-goalY)<.18
+     &&Math.abs(reticleVX)<.8&&Math.abs(reticleVY)<.8;
+   if(settled){
+     yaw=tx;pitch=ty;yawVelocity=0;pitchVelocity=0;
+     reticleX=goalX;reticleY=goalY;reticleVX=0;reticleVY=0;
+     reticleAlpha=alphaTarget;privacyBlend=privacyTarget;
+   }
+   draw();
+   if(!settled){raf=requestAnimationFrame(tick);}
+   else lastFrame=0;
+ }
+ function aim(x,y,point){
+   tx=x;ty=y;
+   const b=sceneBounds();
+   goalX=clamp(point?point.x:x*b.maxX,b.minX,b.maxX);
+   goalY=clamp(point?point.y:-64+y*75,b.minY,b.maxY);
+   schedule();
+ }
+ function idle(){aim(.15,0,{x:84,y:-64});}
+ function status(privacy,text){privateMode=privacy;label.textContent=text;state.classList.toggle('privacy',privacy);schedule();}
+ root.addEventListener('pointermove',e=>{
+   if(privateMode || e.pointerType==='touch')return;
+   const r=c.getBoundingClientRect();if(!r.width||!r.height)return;
+   // Math.tanh ช่วยให้การเคลื่อนช้าลงอย่างเป็นธรรมชาติเมื่อใกล้ขอบ
+   aim(Math.tanh((e.clientX-r.left-r.width/2)/(r.width*.65))*.96,
+       Math.tanh((e.clientY-r.top-r.height/2)/(r.height*.70))*.75,
+       pointerToScene(e.clientX,e.clientY));
+ });
+ root.addEventListener('pointerleave',()=>{if(!privateMode)idle()});
+ user.addEventListener('focus',()=>{status(false,'กำลังเล็งเป้าหมาย');aim(.78,-.10)});
+ user.addEventListener('blur',()=>{if(!privateMode){status(false,'พร้อมสำรวจ');idle()}});
+ pass.addEventListener('focus',()=>{status(true,'พักการเล็ง · ความเป็นส่วนตัว');aim(-.96,-.44)});
+ pass.addEventListener('blur',()=>{status(false,'พร้อมสำรวจ');idle()});
+ $('#login-reveal').addEventListener('click',e=>{const visible=pass.type==='password';pass.type=visible?'text':'password';e.currentTarget.setAttribute('aria-pressed',String(visible));e.currentTarget.setAttribute('aria-label',visible?'ซ่อนรหัสผ่าน':'แสดงรหัสผ่าน');pass.focus()});
+
+ // รองรับ Enter โดยเรียก handler ของปุ่มเข้าสู่ระบบเดิม
+ [user,pass].forEach(input=>input.addEventListener('keydown',e=>{
+   if(e.key==='Enter'){e.preventDefault();$('#login-button').click();}
+ }));
+ $('#login-button').addEventListener('pointerenter',()=>{if(!privateMode)aim(.8,.2)});
+ $('#login-button').addEventListener('pointerleave',()=>{if(!privateMode)idle()});
+ new ResizeObserver(draw).observe(c);draw();
+})();
+</script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="./js/app-popup.js"></script>
 
