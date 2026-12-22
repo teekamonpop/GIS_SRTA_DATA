@@ -40,8 +40,8 @@
     @media(prefers-reduced-motion:reduce){:host{transition:none}*{animation:none!important}}
     @media(max-height:480px){:host{bottom:74px}#pet{width:55px}} @media print{:host{display:none}}
   </style>
-  <div id="bubble" role="status" hidden><strong>น้องต้อง · กอริลลาขี้โวยวาย</strong><span></span></div>
-  <button id="pet" type="button" aria-label="คุยกับน้องต้อง กอริลลาขี้โวยวายจากปัตตานี" title="น้องต้อง • ปัตตานี">
+  <div id="bubble" role="status" hidden><strong>กวางตุ้ง · กอริลลาขี้โวยวาย</strong><span></span></div>
+  <button id="pet" type="button" aria-label="คุยกับกวางตุ้ง กอริลลาขี้โวยวายจากปัตตานี" title="กวางตุ้ง • ปัตตานี">
   <svg viewBox="0 0 120 139" aria-hidden="true">
     <defs>
       <radialGradient id="fur" cx=".38" cy=".2" r=".83"><stop stop-color="#596071"/><stop offset="1" stop-color="#191925"/></radialGradient>
@@ -74,7 +74,7 @@
       </g>
       <g class="banana"><path d="M55 80Q82 96 97 73Q94 113 55 86Z" fill="#ffda35" stroke="#996320" stroke-width="2"/><path d="M96 76L100 69" stroke="#64411a" stroke-width="4"/></g>
     </g>
-  </svg></button><button id="fold" type="button" aria-label="พับน้องต้อง" title="พับน้องต้อง">−</button>`;
+  </svg></button><button id="fold" type="button" aria-label="พับกวางตุ้ง" title="พับกวางตุ้ง">−</button>`;
   const get = s => root.querySelector(s);
   const pet = get('#pet'), bubble = get('#bubble');
   let hide, idle, nap, retreat, eating, last = 0, taps = 0;
@@ -84,7 +84,7 @@
     bubble.hidden = true;
     clearTimeout(retreat); clearTimeout(eating);
     pet.className = '';
-    pet.setAttribute('aria-label',small ? 'เรียกน้องต้องกลับมา' : 'คุยกับน้องต้อง กอริลลาขี้โวยวายจากปัตตานี');
+    pet.setAttribute('aria-label',small ? 'เรียกกวางตุ้งกลับมา' : 'คุยกับกวางตุ้ง กอริลลาขี้โวยวายจากปัตตานี');
     try { localStorage.setItem('tong-fold',small ? '1' : '0'); } catch {}
   }
   function say(text, mood = 'wave') {
@@ -126,7 +126,7 @@
   for (const name of ['keydown','pointerdown','wheel']) document.addEventListener(name, resetIdle, {passive:true});
   resetIdle();
   import("./tong-3d.js").then(m => m.animateTong(host, root)).catch(() => { /* Keep the animated SVG on devices without WebGL. */ });
-  say('หวัดดีพี่! ผมน้องต้อง จากปัตตานีครับ');
+  say('หวัดดีพี่! ผมกวางตุ้ง จากปัตตานีครับ');
   const reactions = {draw:['แลดี ๆ ตะ ตีแปลงให้ตรงนิ!','wave'],saved:['เออ! บันทึกเรียบร้อย หรอยเลย!','wave'],error:['บันทึกไม่ผ่านหล่าว! ลองเช็กข้อมูลตะ','mad']};
   document.addEventListener('tong-action', e => {
     if (Object.hasOwn(reactions,e.detail)) say(...reactions[e.detail]);
