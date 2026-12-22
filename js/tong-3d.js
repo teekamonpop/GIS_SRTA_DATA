@@ -248,7 +248,7 @@ export function animateTong(host, root) {
     if(!lifted&&extra==='dog'&&!rest&&now>=overrideUntil)x=ease(1-Math.abs(local-3)/3);
     const room=Math.max(0,innerWidth-host.offsetWidth-38);
     const dx=-x*room;
-    host.style.transform='translate3d('+dx+'px,0,0)';
+    if(!host.classList.contains('thrown')) host.style.transform='translate3d('+dx+'px,0,0)';
     host.classList.toggle('near-left',x>.5);
     const step=Math.sin(t*6), angry=reacting&&mood==='mad';
     body.position.y=(walk||angry?Math.abs(step)*.09:Math.sin(t*2.6)*.045);

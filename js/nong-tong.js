@@ -39,6 +39,14 @@
     @media(max-width:650px){#pet{width:65px}:host{right:12px;bottom:82px}:host(.away){right:calc(100% - 82px)}}
     @media(prefers-reduced-motion:reduce){:host{transition:none}*{animation:none!important}}
     @media(max-height:480px){:host{bottom:74px}#pet{width:55px}} @media print{:host{display:none}}
+    :host(.thrown){right:auto!important;bottom:auto!important;transform:none!important;transition:none!important;width:max-content;height:max-content}
+    :host(.thrown.land-left) #bubble{left:0!important;right:auto!important}
+    :host(.thrown:not(.land-left)) #bubble{right:0!important;left:auto!important}
+    :host(.lifted) #pet{cursor:grabbing}
+    :host(.lifted) .arm{transform:rotate(var(--angle))}
+    :host(.impact) #pet{transform-origin:bottom;transform:scale(1.12,.73)}
+    :host(.impact)::after{content:"";position:absolute;left:3%;bottom:1px;width:94%;height:14px;border:3px solid #ffbd39;border-radius:50%;animation:thud .18s ease-out forwards}
+    @keyframes thud{to{opacity:0;transform:scale(1.6,1.4)}}
   </style>
   <div id="bubble" role="status" hidden><strong>กวางตุ้ง · กอริลลาขี้โวยวาย</strong><span></span></div>
   <button id="pet" type="button" aria-label="คุยกับกวางตุ้ง กอริลลาขี้โวยวายจากปัตตานี" title="กวางตุ้ง • ลากแล้วสะบัดได้ทุกทิศ">
@@ -152,7 +160,7 @@
     const g=grab;
     if(!g||g.id!==e.pointerId)return;
     const dx=e.clientX-g.px,dy=e.clientY-g.py;
-    if(!suppress&&Math.hypot(dx,dy)<7)return;
+    if(!suppress&&Math.hypot(dx,dy)<3)return;
     if(!suppress){
       suppress=true;taps=0;clearTimeout(retreat);clearTimeout(eating);
       clearTimeout(recovery);recovery=0;returning?.cancel();
@@ -224,7 +232,7 @@
   try { if (localStorage.getItem('tong-fold') === '1') fold(true); } catch {}
   for (const name of ['keydown','pointerdown','wheel']) document.addEventListener(name, resetIdle, {passive:true});
   resetIdle();
-  import("./tong-3d.js?v=throw2").then(m => m.animateTong(host, root)).catch(() => { /* Keep the animated SVG on devices without WebGL. */ });
+  import("./tong-3d.js?v=drag3").then(m => m.animateTong(host, root)).catch(() => { /* Keep the animated SVG on devices without WebGL. */ });
   say('หวัดดีพี่! ผมกวางตุ้ง จากปัตตานีครับ');
   const reactions = {draw:['แลดี ๆ ตะ ตีแปลงให้ตรงนิ!','wave'],saved:['เออ! บันทึกเรียบร้อย หรอยเลย!','wave'],error:['บันทึกไม่ผ่านหล่าว! ลองเช็กข้อมูลตะ','mad']};
   document.addEventListener('tong-action', e => {
