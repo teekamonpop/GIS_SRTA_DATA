@@ -1,5 +1,5 @@
 import { CONFIG } from "./config.js";
-import { installStreetView } from "./street-view.js";
+import { installStreetView } from "./street-view.js?v=sv-04adaa3";
 
 import { loadKMLLayer, loadShapefileLayer } from "./layers.js";
 
