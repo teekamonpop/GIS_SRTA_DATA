@@ -101,3 +101,63 @@ body.gis-page { display: flex; flex-direction: column; height: 100vh; height: 10
   #layerToggle { right: 10px; bottom: 20px; width: 48px; height: 48px; }
   .attribute-table { max-width: calc(100% - 20px); left: 10px; bottom: 77px; max-height: 65%; }
 }
+
+/* Floating map tools: compact, touch-friendly and consistent with the SRTA theme. */
+#map .leaflet-top.leaflet-left { top: 8px; left: 8px; }
+#map .leaflet-control-zoom,
+#map .leaflet-draw-toolbar.leaflet-bar {
+  display: flex; flex-direction: column; gap: 3px; padding: 5px;
+  background: rgba(255,255,255,.97); border: 1px solid rgba(255,255,255,.75) !important;
+  border-radius: 16px !important; box-shadow: 0 5px 18px #21172135, 0 1px 4px #2117211a !important;
+}
+#map .leaflet-control-zoom { margin-bottom: 2px; }
+#map .leaflet-draw-toolbar { margin-top: 10px; }
+#map .leaflet-control-zoom a,
+#map .leaflet-draw-toolbar a {
+  display: grid; place-items: center; box-sizing: border-box;
+  width: 40px; height: 40px; line-height: 40px;
+  border: 0 !important; border-radius: 10px !important;
+  background: transparent; color: #6e263f;
+  transition: background .16s ease, color .16s ease, box-shadow .16s ease;
+}
+#map .leaflet-control-zoom a { font-family: system-ui,sans-serif; font-size: 25px; font-weight: 500; }
+#map .leaflet-draw-toolbar a { background-image: none !important; }
+#map .leaflet-draw-toolbar a::before {
+  content: ""; display: block; width: 23px; height: 23px;
+  background-color: currentColor; -webkit-mask: var(--tool-icon) center / contain no-repeat;
+  mask: var(--tool-icon) center / contain no-repeat;
+}
+#map .leaflet-draw-toolbar .leaflet-draw-draw-polyline { --tool-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 18 11 9 19 5'/%3E%3Ccircle cx='5' cy='18' r='2' fill='white'/%3E%3Ccircle cx='11' cy='9' r='2' fill='white'/%3E%3Ccircle cx='19' cy='5' r='2' fill='white'/%3E%3C/svg%3E"); }
+#map .leaflet-draw-toolbar .leaflet-draw-draw-polygon { --tool-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8 14 4 20 12 15 20 5 17Z'/%3E%3Ccircle cx='5' cy='8' r='1.6' fill='white'/%3E%3Ccircle cx='14' cy='4' r='1.6' fill='white'/%3E%3Ccircle cx='20' cy='12' r='1.6' fill='white'/%3E%3Ccircle cx='15' cy='20' r='1.6' fill='white'/%3E%3Ccircle cx='5' cy='17' r='1.6' fill='white'/%3E%3C/svg%3E"); }
+#map .leaflet-draw-toolbar .leaflet-draw-draw-rectangle { --tool-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='5' width='16' height='14' rx='2'/%3E%3Cpath d='M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3'/%3E%3C/svg%3E"); }
+#map .leaflet-draw-toolbar .leaflet-draw-draw-marker { --tool-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z'/%3E%3Ccircle cx='12' cy='10' r='2.5'/%3E%3C/svg%3E"); }
+#map .leaflet-draw-toolbar .leaflet-draw-edit-edit { --tool-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7'/%3E%3Cpath d='m16 4 4 4M10 14l-1 4 4-1 9-9-4-4Z'/%3E%3C/svg%3E"); }
+#map .leaflet-draw-toolbar .leaflet-draw-edit-remove { --tool-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5'/%3E%3C/svg%3E"); }
+#map .leaflet-control-zoom a:hover,
+#map .leaflet-draw-toolbar a:hover { background: #f7e8ed; color: #852e3b; }
+#map .leaflet-draw-toolbar a.leaflet-draw-toolbar-button-enabled,
+#map .leaflet-draw-toolbar a:active { background: #852e3b; color: white; }
+#map .leaflet-control-zoom a:focus-visible,
+#map .leaflet-draw-toolbar a:focus-visible { outline: 2px solid #852e3b; outline-offset: 2px; }
+#map .leaflet-control-zoom a.leaflet-disabled,
+#map .leaflet-draw-toolbar a.leaflet-disabled,
+#map .leaflet-draw-toolbar a.leaflet-draw-toolbar-button-disabled {
+  color: #b7aab0; background: #f7f5f6; cursor: not-allowed;
+}
+#map .leaflet-draw-actions { left: 56px; margin-left: 4px; }
+#map .leaflet-draw-actions a {
+  font-family: var(--survey-font); font-size: 12px; font-weight: 600;
+  background: #852e3b; color: white; border: 0; padding: 0 13px; height: 36px; line-height: 36px;
+}
+#map .leaflet-draw-actions a:hover { background: #69212d; }
+#map .leaflet-draw-actions li:first-child a { border-radius: 10px 0 0 10px; }
+#map .leaflet-draw-actions li:last-child a { border-radius: 0 10px 10px 0; }
+#map .leaflet-draw-tooltip { background: #532231ed !important; }
+@media (max-width: 700px), (max-height: 680px) {
+  #map .leaflet-top.leaflet-left { top: 2px; left: 2px; }
+  #map .leaflet-control-zoom a, #map .leaflet-draw-toolbar a { width: 34px; height: 34px; line-height: 34px; }
+  #map .leaflet-draw-toolbar a::before { width: 20px; height: 20px; }
+  #map .leaflet-control-zoom, #map .leaflet-draw-toolbar.leaflet-bar { padding: 4px; gap: 2px; border-radius: 13px !important; }
+  #map .leaflet-draw-actions { left: 46px; }
+}
+@media (prefers-reduced-motion: reduce) { #map .leaflet-control-zoom a, #map .leaflet-draw-toolbar a { transition: none; } }
