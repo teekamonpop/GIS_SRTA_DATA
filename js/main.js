@@ -397,7 +397,7 @@ if (!currentProjectId) {
   document.querySelector(".app-subtitle").textContent = "ไม่บันทึกไฟล์ · ออกจากหน้าแล้วข้อมูลจะหาย";
   document.getElementById("back-project-btn")?.style.setProperty("display","none","important");
   document.getElementById("show-attribute-table").textContent = "ตารางข้อมูล";
-  document.getElementById("clear-drawings").textContent = "ล้างไฟล์";
+  document.getElementById("clear-drawings").textContent = "ล้างข้อมูล";
   document.querySelector("#attribute-table b").textContent = "ข้อมูลไฟล์ชั่วคราว";
   document.querySelector("#attribute-table thead tr").innerHTML =
     "<th>ไฟล์</th><th>ประเภท</th><th>ข้อมูล</th><th>ขนาด</th><th>แผนที่</th>";
@@ -1446,7 +1446,7 @@ const drawControl = new L.Control.Draw({
   },
 });
 
-if (currentProjectId) map.addControl(drawControl);
+map.addControl(drawControl);
 
 if (currentProjectId) loadDrawings().then(loadReferences).catch(error => console.warn('Reference layers', error));
 
@@ -1536,7 +1536,7 @@ map.on(L.Draw.Event.CREATED, async function (event) {
   // PARCEL FORM
   // ====================
 
-  if (layerType === "polygon" || layerType === "rectangle") {
+  if (currentProjectId && (layerType === "polygon" || layerType === "rectangle")) {
     const saved = await openParcelForm(layer);
 
     if (!saved) {
@@ -1607,7 +1607,7 @@ map.on(L.Draw.Event.CREATED, async function (event) {
   // SAVE + UPDATE
   // ====================
 
-  await saveDrawings();
+  if (currentProjectId) await saveDrawings();
 
   updateAttributeTable();
 });
@@ -1620,10 +1620,15 @@ map.on("draw:edited", async function (event) {
   event.layers.eachLayer(function (layer) {
     if (layer instanceof L.Polygon) {
       bindAreaPopup(layer);
+    } else if (layer instanceof L.Marker) {
+      const p = layer.getLatLng();
+      layer.bindPopup("<b>พิกัดตำแหน่ง</b><br>Latitude: " + p.lat.toFixed(6) + "<br>Longitude: " + p.lng.toFixed(6));
+    } else if (layer instanceof L.Polyline) {
+      layer.bindPopup("<b>ระยะทางรวม</b><br>" + formatDistance(calculatePolylineDistance(layer.getLatLngs())));
     }
   });
 
-  await saveDrawings();
+  if (currentProjectId) await saveDrawings();
 
   updateAttributeTable();
 });
@@ -1635,7 +1640,7 @@ map.on("draw:deleted", async function () {
     snapGuideLayers.addLayer(layer);
   });
 
-  await saveDrawings();
+  if (currentProjectId) await saveDrawings();
 
   updateAttributeTable();
 });
@@ -2444,6 +2449,22 @@ function previewTable(body) {
       row.insertCell().append(zoom);
     });
   }
+  if (map.hasLayer(drawnItems)) drawnItems.eachLayer(layer => {
+    const feature = layer.toGeoJSON();
+    const type = feature.geometry.type;
+    const kind = type === "Polygon" || type === "MultiPolygon" ? "Polygon" : type === "LineString" ? "Line" : "Point";
+    const size = kind === "Polygon" ? turf.area(feature).toFixed(2) + " ตร.ม."
+      : kind === "Line" ? turf.length(feature, { units: "meters" }).toFixed(2) + " ม."
+      : layer.getLatLng().lat.toFixed(6) + ", " + layer.getLatLng().lng.toFixed(6);
+    const row = body.insertRow();
+    for (const value of ["วาดบนแผนที่", kind, "ชั่วคราว", size]) row.insertCell().textContent = value;
+    const zoom = document.createElement("button");
+    zoom.textContent = "ซูม";
+    zoom.onclick = () => layer.getBounds
+      ? map.fitBounds(layer.getBounds(), { maxZoom: 19, padding: [60, 60] })
+      : map.setView(layer.getLatLng(), 19);
+    row.insertCell().append(zoom);
+  });
   if (!body.rows.length) {
     const cell = body.insertRow().insertCell();
     cell.colSpan = 5;
@@ -3023,7 +3044,7 @@ function downloadBlob(blob, filename) {
 
 function getExportGeoJSON(splitMulti = false) {
   if (!currentProjectId) {
-    const features = [];
+    const features = map.hasLayer(drawnItems) ? drawnItems.toGeoJSON().features.slice() : [];
     for (const [group, data] of previewLayers) {
       if (!map.hasLayer(group)) continue;
       for (const feature of data.features) {
@@ -3369,8 +3390,10 @@ const clearButton = document.getElementById("clear-drawings");
 if (clearButton) {
   clearButton.addEventListener("click", async function () {
     if (!currentProjectId) {
-      if (!previewLayers.size) return showAppPopup("ยังไม่มีไฟล์ชั่วคราว");
-      if (!(await showConfirmPopup("เอาไฟล์ชั่วคราวทั้งหมดออกจากแผนที่ รวมชั้นที่ซ่อนไว้ด้วยหรือไม่", "ล้างไฟล์"))) return;
+      if (!previewLayers.size && !drawnItems.getLayers().length) return showAppPopup("ยังไม่มีข้อมูลชั่วคราว");
+      if (!(await showConfirmPopup("ล้างไฟล์และรูปที่วาดชั่วคราวทั้งหมด รวมชั้นที่ซ่อนไว้ด้วยหรือไม่", "ล้างข้อมูลชั่วคราว"))) return;
+      drawnItems.clearLayers();
+      snapGuideLayers.clearLayers();
       for (const group of previewLayers.keys()) group.remove();
       previewLayers.clear();
       document.getElementById("imported-gis")?.remove();
