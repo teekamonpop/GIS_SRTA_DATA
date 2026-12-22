@@ -187,54 +187,14 @@ body.gis-page { display: flex; flex-direction: column; height: 100vh; height: 10
 path.gis-drawn-path { filter: drop-shadow(0 0 1px rgba(0,0,0,.9)); }
 .leaflet-draw-guide-dash { width: 5px !important; height: 5px !important; border-radius: 50%; box-shadow: 0 0 0 1px #000c, 0 0 2px #fff; }
 
-/* Street View: map and panorama stay side by side on desktop. */
+
+/* Street View external map link */
 .gis-street-control { margin-top: 8px !important; }
 .gis-street-trigger { width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid #eee; border-radius: 13px; background: #fff; color: #852e3b; box-shadow: 0 4px 15px #0003; cursor: pointer; }
 .gis-street-trigger:hover:not(:disabled), .gis-street-trigger[aria-pressed="true"] { background: #852e3b; color: #fff; }
 .gis-street-trigger:disabled { opacity: .55; cursor: not-allowed; }
 #map.gis-street-picking, #map.gis-street-picking .leaflet-interactive { cursor: crosshair !important; }
-.gis-street-panel[hidden], .gis-street-panel [hidden], .gis-street-hint[hidden] { display: none !important; }
-.map-stage { --gis-street-width: 45%; }
-.map-stage.gis-street-open #map { right: var(--gis-street-width); width: auto; }
-.map-stage.gis-street-open #layerToggle { right: calc(var(--gis-street-width) + 18px); }
-.map-stage.gis-street-open #layerPanel { right: calc(var(--gis-street-width) + 16px); width: min(340px, calc(100% - var(--gis-street-width) - 32px)); }
-.map-stage.gis-street-open .attribute-table { max-width: calc(100% - var(--gis-street-width) - 80px); }
-.gis-street-panel { position: absolute; inset: 0 0 0 auto; width: var(--gis-street-width); z-index: 1100; display: flex; flex-direction: column; min-width: 0; color: #32272a; background: #fff; border-left: 1px solid #d9c5ca; box-shadow: -8px 0 28px #25151e20; font: 13px/1.5 var(--survey-font); }
-.gis-street-header { display: flex; align-items: center; justify-content: space-between; padding: 11px 16px; background: #852e3b; color: #fff; flex: none; }
-.gis-street-header h2 { margin: 0; font-size: 19px; line-height: 1.2; font-weight: 650; }
-.gis-street-coordinate { margin-top: 3px; font-size: 12px; font-variant-numeric: tabular-nums; opacity: .87; }
-.gis-street-close { border: 1px solid #fff5; border-radius: 50%; color: #fff; background: #fff2; width: 33px; height: 33px; font-size: 23px; line-height: 1; cursor: pointer; flex: none; }
-.gis-street-toolbar { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; padding: 9px 12px; border-bottom: 1px solid #eee4e6; }
-.gis-street-toolbar button, .gis-street-toolbar a, .gis-street-config button, .gis-street-empty button { border: 1px solid #eadce0; background: #fff; color: #852e3b; padding: 6px 10px; border-radius: 8px; font: 600 12px/1.5 var(--survey-font); cursor: pointer; text-decoration: none; }
-.gis-street-toolbar button:hover, .gis-street-toolbar a:hover { background: #f8eef1; }
-.gis-street-toolbar button:disabled { opacity: .55; cursor: not-allowed; }
-.gis-street-toolbar .gis-street-settings { margin-left: auto; font-size: 17px; line-height: 1; }
-.gis-street-config { padding: 12px; background: #f9f3f5; border-bottom: 1px solid #eadce0; flex: none; }
-.gis-street-config label { display: block; font-weight: 600; margin-bottom: 5px; }
-.gis-street-config input { box-sizing: border-box; width: 100%; border: 1px solid #dbcbd0; border-radius: 7px; padding: 8px; font: inherit; }
-.gis-street-config p { margin: 6px 0 9px; font-size: 12px; color: #67575d; }
-.gis-street-config div { display: flex; gap: 7px; flex-wrap: wrap; }
-.gis-street-config button[type=submit], .gis-street-empty button { background: #852e3b; color: white; }
-.gis-street-config-status { display: block; color: #852e3b; margin-top: 4px; }
-.gis-street-viewer { flex: 1; min-height: 0; position: relative; background: #21282b; overflow: hidden; }
-.gis-street-viewer iframe { display: block; border: 0; width: 100%; height: 100%; }
-.gis-street-empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 18px; text-align: center; color: #f5edef; overflow: auto; }
-.gis-street-empty svg { width: 44px; height: 44px; color: #e2adb9; flex: none; }
-.gis-street-empty strong { font-size: 15px; }
-.gis-street-empty span { max-width: 320px; color: #e4dbe0; }
-.gis-street-footer { background: #fff; color: #776a6e; padding: 8px 12px; font-size: 11px; flex: none; }
-.gis-street-size { display: flex; align-items: center; gap: 8px; color: #852e3b; font-weight: 600; }
-.gis-street-size input { accent-color: #852e3b; flex: 1; max-width: 145px; }
-.gis-street-hint { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 1200; display: flex; align-items: center; gap: 12px; background: #852e3b; color: #fff; padding: 9px 12px; border-radius: 12px; font: 600 12px/1.5 var(--survey-font); box-shadow: 0 6px 20px #321a2355; max-width: calc(100% - 100px); }
-.gis-street-hint button { border: 1px solid #fff5; background: #fff2; border-radius: 6px; color: #fff; padding: 4px 7px; cursor: pointer; white-space: nowrap; }
-.gis-street-open .gis-street-hint { left: calc((100% - var(--gis-street-width))/2); }
-@media (max-width: 800px) {
-  .gis-street-open #map { right: 0 !important; bottom: 48%; height: auto; width: 100% !important; }
-  .gis-street-panel { inset: auto 0 0; width: 100%; height: 48%; border-left: 0; border-top: 1px solid #d9c5ca; overflow-y: auto; }
-  .gis-street-viewer { min-height: 200px; }
-  .gis-street-open #layerToggle { right: 10px !important; bottom: calc(48% + 12px); }
-  .gis-street-open #layerPanel { right: 10px !important; max-height: calc(52% - 75px); width: min(340px, calc(100% - 20px)) !important; }
-  .gis-street-open .attribute-table { bottom: calc(48% + 15px); max-width: calc(100% - 90px); max-height: calc(52% - 40px); }
-  .gis-street-open .gis-street-hint { left: 50%; }
-  .gis-street-size { display: none; }
-}
+.gis-street-hint[hidden], .gis-street-hint [hidden] { display: none !important; }
+.gis-street-hint { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 1200; display: flex; flex-wrap: wrap; align-items: center; gap: 9px; background: #852e3b; color: #fff; padding: 9px 12px; border-radius: 12px; font: 600 12px/1.5 var(--survey-font); box-shadow: 0 6px 20px #321a2355; width: max-content; max-width: calc(100% - 100px); }
+.gis-street-hint button, .gis-street-hint a { border: 1px solid #fff5; background: #fff2; border-radius: 6px; color: #fff; padding: 4px 7px; cursor: pointer; white-space: nowrap; font: inherit; text-decoration: none; }
+.gis-street-hint a { background: #fff; color: #852e3b; }
