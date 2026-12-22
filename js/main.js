@@ -1591,6 +1591,8 @@ const drawControl = new L.Control.Draw({
 map.addControl(drawControl);
 addDrawingStyleControl();
 installStreetView(map, L);
+map.on("draw:drawstart draw:editstart draw:deletestart", () => document.dispatchEvent(new CustomEvent("tong-busy", {detail:true})));
+map.on("draw:drawstop draw:editstop draw:deletestop", () => document.dispatchEvent(new CustomEvent("tong-busy", {detail:false})));
 map.on("draw:drawstart", e => {
   if (["polygon", "rectangle"].includes(e.layerType)) document.dispatchEvent(new CustomEvent("tong-action", { detail: "draw" }));
 });

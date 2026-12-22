@@ -125,6 +125,7 @@
   try { if (localStorage.getItem('tong-fold') === '1') fold(true); } catch {}
   for (const name of ['keydown','pointerdown','wheel']) document.addEventListener(name, resetIdle, {passive:true});
   resetIdle();
+  import("./tong-3d.js").then(m => m.animateTong(host, root)).catch(() => { /* Keep the animated SVG on devices without WebGL. */ });
   say('หวัดดีพี่! ผมน้องต้อง จากปัตตานีครับ');
   const reactions = {draw:['แลดี ๆ ตะ ตีแปลงให้ตรงนิ!','wave'],saved:['เออ! บันทึกเรียบร้อย หรอยเลย!','wave'],error:['บันทึกไม่ผ่านหล่าว! ลองเช็กข้อมูลตะ','mad']};
   document.addEventListener('tong-action', e => {
