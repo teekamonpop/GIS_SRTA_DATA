@@ -81,6 +81,11 @@ export function animateTong(host, root) {
   box(pole,dark,-.19,-.25,.12,.56,.7,.15);
   box(pole,0x68eeff,-.19,-.19,.21,.42,.43,.03);
   const led=ball(pole,0x18ff7c,0,1.86,.38,.055,.055,.055);
+  const target=ball(scene,0xffcf38,1.36,-2.23,.86,.4,.06,.33);
+  const tag=document.createElement('div');
+  tag.hidden=true;
+  tag.style.cssText='position:absolute;bottom:0;left:50%;transform:translate(-50%,92%);font-size:12px;color:white;padding:3px 8px;border-radius:10px;white-space:nowrap;pointer-events:none';
+  root.append(tag);
   const tripod=group(scene,.78,-.19,1.36);
   for(const i of [-1,0,1]){
     const leg=group(tripod,0,0,0);
@@ -130,7 +135,7 @@ export function animateTong(host, root) {
   function dispose(){
     document.removeEventListener('tong-busy',updateBusy);
     host.classList.remove('live','hang','near-left','high','busy');
-    host.style.transform=''; canvas.remove(); style.remove();
+    host.style.transform=''; tag.remove();canvas.remove(); style.remove();
     boxGeo.dispose();tubeGeo.dispose();sphere.dispose(); mats.forEach(m=>m.dispose()); renderer.dispose();
   }
   function frame(now){
@@ -139,7 +144,7 @@ export function animateTong(host, root) {
     if(now-prev<40)return;
     const dt=Math.min(.08,(now-prev)/1000);prev=now;
     if(host.classList.contains('small')){
-      host.style.transform='';host.classList.remove('hang');elapsed=0;overrideUntil=0;return;
+      tag.hidden=true;canvas.dataset.activity='';host.style.transform='';host.classList.remove('hang');elapsed=0;overrideUntil=0;return;
     }
     if(document.hidden||pause)return;
     const mood=pet.className;
@@ -150,17 +155,24 @@ export function animateTong(host, root) {
     const reacting=now-moodAt<1900 && ['wave','mad'].includes(mood);
     const rest=mood==='sleep'||mood==='eat';
     if(!reacting&&!rest&&now>overrideUntil&&!pet.matches(':hover,:focus-visible'))elapsed+=dt;
-    const t=now/1000, phase=elapsed%47;
-    let walk=false,hang=false;
+    // Walk a third of the route, lower the pole, observe, then lift before moving.
+    const t=now/1000, phase=elapsed%67;
     const clamp=n=>Math.min(1,Math.max(0,n));
+    const ease=n=>{const u=clamp(n);return u*u*(3-2*u);};
+    const field=phase>=1&&phase<34;
+    const station=Math.floor((phase-1)/11);
+    const legTime=(phase-1)%11, stop=legTime-5;
+    const walkingOut=field&&stop<0;
+    const returning=phase>=45&&phase<57;
+    let walk=false,hang=false;
     if(now<overrideUntil){
       x=from+(to-from)*clamp(1-(overrideUntil-now)/1000);y=0;walk=true;
-      elapsed=to?10:0;
+      elapsed=to?34:0;
     }else if(!rest){
-      walk=phase>3&&phase<10||phase>23&&phase<30;
-      hang=phase>=12&&phase<21;
-      x=clamp((phase-3)/7)-clamp((phase-23)/7);
-      y=clamp((phase-12)/3)-clamp((phase-18)/3);
+      walk=(walkingOut||returning)&&!reacting&&!pet.matches(':hover,:focus-visible');
+      hang=phase>=35&&phase<44;
+      x=field?(station+ease(legTime/5))/3:phase<1?0:1-ease((phase-45)/12);
+      y=clamp((phase-35)/3)-clamp((phase-41)/3);
     }else y=0;
 
     const room=Math.max(0,innerWidth-host.offsetWidth-38);
@@ -171,10 +183,10 @@ export function animateTong(host, root) {
     host.classList.toggle('near-left',x>.5);
     host.classList.toggle('high',y>.62);
     host.classList.toggle('hang',hang);
-    const step=Math.sin(t*10), angry=reacting&&mood==='mad';
-    body.position.y=(walk||angry?Math.abs(step)*.18:Math.sin(t*2.6)*.045);
+    const step=Math.sin(t*6), angry=reacting&&mood==='mad';
+    body.position.y=(walk||angry?Math.abs(step)*.09:Math.sin(t*2.6)*.045);
     body.rotation.z=angry?step*.13:hang?swing*.29:walk?step*.06:0;
-    body.rotation.y=walk?(now<overrideUntil?Math.sign(from-to):phase<11?-1:1)*.68:Math.sin(t*.9)*.14;
+    body.rotation.y=walk?(now<overrideUntil?Math.sign(from-to):walkingOut?-1:1)*.68:Math.sin(t*.9)*.14;
     head.rotation.x=mood==='sleep'?.32:Math.sin(t*2)*.05;
     head.rotation.z=reacting?.09:Math.sin(t*1.2)*.045;
     banana.visible=mood==='eat'; banana.position.y=-.4+Math.sin(t*6)*.19;
@@ -186,29 +198,43 @@ export function animateTong(host, root) {
       a.scale.y=1; a.rotation.set(0,0,0);
       a.rotation.z=hang?i*3.83:angry?-i*(.85+.38*step):reacting&&j?2.25+.36*Math.sin(t*12):banana.visible&&j?-.5:i*.18;
       a.rotation.x=hang?0:angry?-.9:walk?step*i*.63:banana.visible&&j?-1.35:-.12;
-      legs[j].rotation.x=walk?step*i*.83:hang?i*.4*step:0;
+      legs[j].rotation.x=walk?step*i*.57:hang?i*.4*step:0;
     });
     const working=!rest&&!reacting&&now>=overrideUntil;
-    const carry=working&&phase>=3&&phase<10;
-    const survey=working&&phase>=30&&phase<36;
-    const sight=working&&phase>=36&&phase<42;
-    const note=working&&phase>=42;
-    canvas.dataset.activity=carry?'carry':survey?'rtk':sight?'scope':note?'record':hang?'swing':walk?'walk':'idle';
-    pole.visible=carry||survey; tripod.visible=sight; pad.visible=note;
-    body.position.x=sight?-.58:survey?-.32:0;
-    if(carry){
-      pole.position.set(-.38,.04+body.position.y,1.09);
-      pole.rotation.z=.66+.04*step;
-      reach(arms[0],-.42,pole.position.y,1.02);
+    const survey=working&&field;
+    const sight=working&&phase>=57&&phase<62;
+    const note=working&&phase>=62;
+    const action=survey?(walkingOut?'carry':stop<1.25?'plant':stop<4?'measure':stop<5?'fixed':'lift')
+      :sight?'scope':note?'record':hang?'swing':walk?'walk':'idle';
+    if(canvas.dataset.activity!==action){
+      canvas.dataset.activity=action;
+      tag.hidden=!survey||walkingOut;
+      if(!tag.hidden){
+        tag.textContent='จุด '+(station+1)+' · '+({plant:'ตั้งโพล',measure:'เก็บพิกัด',fixed:'ได้แล้ว ✓',lift:'ถอนโพล'})[action];
+        tag.style.background=action==='fixed'?'#126447':'#532231';
+      }
     }
+    pole.visible=survey; tripod.visible=sight; pad.visible=note;
+    target.visible=survey&&!walkingOut&&stop<5.85;
+    body.position.x=sight?-.58:survey?-.29:0;
+    head.rotation.y=0;led.visible=true;
     if(survey){
-      pole.position.set(1.38,.17*(1-clamp(phase-30)),.77);
-      pole.rotation.z=.28*(1-clamp(phase-30));
-      led.visible=Math.sin(t*9)>0;
-      reach(arms[1],1.36,-.64,.74);
-      head.rotation.x=.14+.09*Math.sin(t*3);
-      head.rotation.y=.42;
-    }else{head.rotation.y=0;led.visible=true;}
+      const straight=ease(stop/.75)-ease((stop-5.45)/.55);
+      const downAmount=ease((stop-.65)/.6)-ease((stop-5)/.45);
+      const read=ease((stop-1.2)/.7)-ease((stop-4.55)/.55);
+      const tilt=(1-straight)*(.31+.018*step);
+      pole.rotation.z=tilt;
+      pole.position.set(1.36-.53*(1-straight),.24-.31*downAmount+.035*step*(1-straight),.86);
+      target.scale.setScalar(action==='measure'?1+.17*Math.sin(t*6):1);
+      target.material.color.set(stop>=4?0x39ee94:0xffcf38);
+      led.visible=action!=='measure'||Math.sin(t*10)>0;
+      body.rotation.y=-.36*(1-straight)+.52*straight;
+      body.rotation.z-=read*.12;
+      head.rotation.y=.25*straight;
+      head.rotation.x=.12+.3*read+.07*Math.sin(t*4)*read;
+      reach(arms[1],pole.position.x+.46*Math.sin(tilt),pole.position.y-.46,.83);
+      if(read>.15)reach(arms[0],.55+.17*Math.sin(t*5),-.41,1.12);
+    }
     if(sight){
       scope.rotation.y=Math.sin(t*1.75)*.65;
       lens.rotation.x=Math.PI/2+.18*Math.cos(t*2);
