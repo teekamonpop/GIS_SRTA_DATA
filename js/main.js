@@ -1092,6 +1092,7 @@ async function saveDrawings(newDwgLayers = null) {
 
     if (insertResult.error) {
       console.error("INSERT PROJECT PARCEL ERROR:", insertResult.error);
+      document.dispatchEvent(new CustomEvent("tong-action", { detail: "error" }));
 
       showAppPopup("บันทึกข้อมูลแปลงไม่สำเร็จ");
 
@@ -1099,9 +1100,11 @@ async function saveDrawings(newDwgLayers = null) {
     }
 
     console.log("SAVE PROJECT PARCEL SUCCESS:", features.length);
+      document.dispatchEvent(new CustomEvent("tong-action", { detail: "saved" }));
     return true;
   } catch (error) {
     console.error("SAVE DRAWINGS ERROR:", error);
+      document.dispatchEvent(new CustomEvent("tong-action", { detail: "error" }));
 
     showAppPopup("บันทึกแปลงหรือเอกสารไม่สำเร็จ");
   }
@@ -1588,6 +1591,9 @@ const drawControl = new L.Control.Draw({
 map.addControl(drawControl);
 addDrawingStyleControl();
 installStreetView(map, L);
+map.on("draw:drawstart", e => {
+  if (["polygon", "rectangle"].includes(e.layerType)) document.dispatchEvent(new CustomEvent("tong-action", { detail: "draw" }));
+});
 
 if (currentProjectId) loadDrawings().then(loadReferences).catch(error => console.warn('Reference layers', error));
 
