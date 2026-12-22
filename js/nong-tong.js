@@ -64,7 +64,7 @@
         <rect x="14" y="14" width="92" height="76" rx="36" fill="url(#fur)"/>
         <path fill="url(#face)" d="M60 46C26 22 17 56 34 65C19 97 101 97 86 65C103 56 94 22 60 46"/>
         <g class="eyes" fill="#221c26"><ellipse cx="43" cy="54" rx="5" ry="6"/><ellipse cx="77" cy="54" rx="5" ry="6"/><g fill="white"><circle cx="44" cy="52" r="2"/><circle cx="78" cy="52" r="2"/></g></g>
-        <path d="M34 43L50 47M70 47L86 43" stroke="#322433" stroke-linecap="round" stroke-width="5"/>
+        <path d="M32 40L51 48M69 48L88 40" stroke="#322433" stroke-linecap="round" stroke-width="5"/>
         <ellipse cx="60" cy="64" rx="12" ry="7" fill="#49333a"/><path d="M54 63L56 65M66 63L64 65" stroke="#19131c" stroke-width="3" stroke-linecap="round"/>
         <path id="mouth" d="M49 75Q61 82 73 73" fill="#4a2529" stroke="#4a2529" stroke-width="3" stroke-linecap="round"/>
         <path d="M18 30Q20 4 60 3Q100 4 102 30Z" fill="url(#hat)" stroke="#aeb6c4" stroke-width="2"/>
@@ -125,7 +125,7 @@
   try { if (localStorage.getItem('tong-fold') === '1') fold(true); } catch {}
   for (const name of ['keydown','pointerdown','wheel']) document.addEventListener(name, resetIdle, {passive:true});
   resetIdle();
-  import("./tong-3d.js").then(m => m.animateTong(host, root)).catch(() => { /* Keep the animated SVG on devices without WebGL. */ });
+  import("./tong-3d.js?v=field1").then(m => m.animateTong(host, root)).catch(() => { /* Keep the animated SVG on devices without WebGL. */ });
   say('หวัดดีพี่! ผมกวางตุ้ง จากปัตตานีครับ');
   const reactions = {draw:['แลดี ๆ ตะ ตีแปลงให้ตรงนิ!','wave'],saved:['เออ! บันทึกเรียบร้อย หรอยเลย!','wave'],error:['บันทึกไม่ผ่านหล่าว! ลองเช็กข้อมูลตะ','mad']};
   document.addEventListener('tong-action', e => {

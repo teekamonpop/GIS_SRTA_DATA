@@ -24,7 +24,7 @@ export function animateTong(host, root) {
     const m = new T.Mesh(sphere,mats.get(c));
     m.position.set(x,y,z); m.scale.set(w,h,d); p.add(m); return m;
   }
-  const fur=0x353241, dark=0x201c29, skin=0xc48c6b, white=0xfffafa;
+  const fur=0x292733, dark=0x201c29, skin=0xab7961, white=0xfffafa;
   const body=group(scene), head=group(body,0,.65,.09);
   ball(body,fur,0,-.77,0,1.04,1.06,.69);
   ball(body,0xff7519,0,-.75,.03,1.06,.86,.7);
@@ -36,8 +36,8 @@ export function animateTong(host, root) {
     ball(body,0xe7ff72,i*.52,-.76,.63,.105,.71,.06).rotation.z=-i*.16;
     const arm=group(body,i*.95,-.39,0);
     arms.push(arm);
-    ball(arm,fur,0,-.39,0,.42,.63,.43);
-    ball(arm,dark,0,-1,.13,.39,.41,.4);
+    ball(arm,fur,0,-.39,0,.52,.68,.52);
+    ball(arm,dark,0,-1,.13,.45,.45,.46);
     for(let j=-1;j<=1;j++)ball(arm,0x534756,j*.18,-1.15,.44,.11,.17,.13);
     const leg=group(body,i*.53,-1.35,0); legs.push(leg);
     ball(leg,fur,0,-.24,0,.46,.49,.46);
@@ -48,9 +48,9 @@ export function animateTong(host, root) {
     const eye=group(head,i*.44,-.075,.95); eyes.push(eye);
     ball(eye,0x25191b,0,0,0,.135,.17,.09);
     ball(eye,white,-.04,.055,.08,.043,.043,.025);
-    brows.push(ball(head,dark,i*.45,.18,.94,.29,.075,.085));
+    brows.push(ball(head,dark,i*.45,.16,.98,.35,.115,.11));
   }
-  ball(head,skin,0,-.53,.79,.76,.48,.36);
+  ball(head,skin,0,-.53,.79,.83,.5,.36);
   ball(head,0x503639,0,-.36,1.1,.34,.18,.14);
   for(const i of [-1,1])ball(head,dark,i*.12,-.38,1.225,.065,.05,.035);
   const mouth=ball(head,0x541e2b,0,-.68,1.14,.29,.055,.045);
@@ -61,10 +61,59 @@ export function animateTong(host, root) {
   ball(head,white,0,.78,1.05,.075,.075,.02);
   const banana=group(body,.55,-.38,1.38);
   for(let j=-4;j<=4;j++)ball(banana,j===4?0x764d17:0xffcf23,j*.12,j*j*.019,0,.14,.13,.115);
+  // Survey props share geometry and materials across the field routine.
+  const boxGeo=new T.BoxGeometry(), tubeGeo=new T.CylinderGeometry(1,1,1,20);
+  function part(p,geo,c,x,y,z,w,h,d) {
+    if(!mats.has(c)) mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.48}));
+    const m=new T.Mesh(geo,mats.get(c));
+    m.position.set(x,y,z); m.scale.set(w,h,d); p.add(m); return m;
+  }
+  const tube=(p,c,x,y,z,r,h)=>part(p,tubeGeo,c,x,y,z,r,h,r);
+  const box=(p,c,...dims)=>part(p,boxGeo,c,...dims);
+  const yellow=0xffb409, steel=0xc0d3dc, blue=0x153c56;
+  const pole=group(scene);
+  tube(pole,dark,0,-.17,0,.062,3.98);
+  for(let i=0;i<5;i++) tube(pole,i%2?white:0xf04a25,0,-1.88+i*.31,0,.069,.31);
+  tube(pole,steel,0,1.67,0,.1,.32);
+  tube(pole,blue,0,1.86,0,.38,.19);
+  tube(pole,yellow,0,1.99,0,.44,.15);
+  ball(pole,white,0,2.06,0,.43,.13,.43);
+  box(pole,dark,-.19,-.25,.12,.56,.7,.15);
+  box(pole,0x68eeff,-.19,-.19,.21,.42,.43,.03);
+  const led=ball(pole,0x18ff7c,0,1.86,.38,.055,.055,.055);
+  const tripod=group(scene,.78,-.19,1.36);
+  for(const i of [-1,0,1]){
+    const leg=group(tripod,0,0,0);
+    leg.rotation.z=i*.39;leg.rotation.x=i?-.06:.38;
+    tube(leg,yellow,0,-.65,0,.085,1.3);
+    tube(leg,steel,0,-1.54,0,.058,1.05);
+    tube(leg,dark,0,-1.15,0,.1,.14);
+  }
+  tube(tripod,dark,0,0,0,.51,.16);
+  const scope=group(tripod);
+  box(scope,yellow,0,.21,0,1,.29,.61);
+  for(const i of [-1,1])box(scope,yellow,i*.41,.65,0,.18,.88,.55);
+  box(scope,dark,0,1.13,0,.95,.1,.32);
+  const lens=group(scope,0,.69,0);
+  lens.rotation.x=Math.PI/2;
+  tube(lens,dark,0,0,0,.33,.9);
+  tube(lens,steel,0,.46,0,.29,.08);
+  tube(lens,blue,0,.51,0,.235,.06);
+  ball(lens,0x6cdcff,-.07,.55,-.08,.09,.03,.08);
+  const pad=group(scene,0,-.65,1.32);
+  box(pad,dark,0,0,0,1.4,.94,.14);
+  box(pad,0x63cdd6,0,0,.08,1.23,.78,.04);
+  for(const i of [-1,0,1])box(pad,white,-.14,.2*i,.115,.74,.047,.018);
+  const down=new T.Vector3(0,-1,0), aim=new T.Vector3();
+  function reach(arm,x,y,z){
+    aim.set(x,y,z); body.worldToLocal(aim); aim.sub(arm.position);
+    arm.scale.y=Math.min(1.45,Math.max(.7,aim.length()));
+    arm.quaternion.setFromUnitVectors(down,aim.normalize());
+  }
   const style=document.createElement('style');
   style.textContent=`
     :host(.live){right:18px;transition:none;will-change:transform}
-    :host(.live:not(.small)) #pet{width:108px}
+    :host(.live:not(.small)) #pet{width:124px}
     :host(.live:not(.small)) svg,:host(.small) canvas{display:none}
     canvas{display:block;width:100%;pointer-events:none}
     :host(.live) #bubble{left:auto;right:0}
@@ -82,7 +131,7 @@ export function animateTong(host, root) {
     document.removeEventListener('tong-busy',updateBusy);
     host.classList.remove('live','hang','near-left','high','busy');
     host.style.transform=''; canvas.remove(); style.remove();
-    sphere.dispose(); mats.forEach(m=>m.dispose()); renderer.dispose();
+    boxGeo.dispose();tubeGeo.dispose();sphere.dispose(); mats.forEach(m=>m.dispose()); renderer.dispose();
   }
   function frame(now){
     if(reduced.matches||renderer.getContext().isContextLost()){dispose();return;}
@@ -101,7 +150,7 @@ export function animateTong(host, root) {
     const reacting=now-moodAt<1900 && ['wave','mad'].includes(mood);
     const rest=mood==='sleep'||mood==='eat';
     if(!reacting&&!rest&&now>overrideUntil&&!pet.matches(':hover,:focus-visible'))elapsed+=dt;
-    const t=now/1000, phase=elapsed%34;
+    const t=now/1000, phase=elapsed%47;
     let walk=false,hang=false;
     const clamp=n=>Math.min(1,Math.max(0,n));
     if(now<overrideUntil){
@@ -133,11 +182,45 @@ export function animateTong(host, root) {
     arms.forEach((a,j)=>{
       const i=j?1:-1;
       eyes[j].scale.y=mood==='sleep'||t%4.8<.14?.09:1;
-      brows[j].rotation.z=i*(angry?.45:.14);
+      brows[j].rotation.z=i*(angry?.64:.35);
+      a.scale.y=1; a.rotation.set(0,0,0);
       a.rotation.z=hang?i*3.83:angry?-i*(.85+.38*step):reacting&&j?2.25+.36*Math.sin(t*12):banana.visible&&j?-.5:i*.18;
       a.rotation.x=hang?0:angry?-.9:walk?step*i*.63:banana.visible&&j?-1.35:-.12;
       legs[j].rotation.x=walk?step*i*.83:hang?i*.4*step:0;
     });
+    const working=!rest&&!reacting&&now>=overrideUntil;
+    const carry=working&&phase>=3&&phase<10;
+    const survey=working&&phase>=30&&phase<36;
+    const sight=working&&phase>=36&&phase<42;
+    const note=working&&phase>=42;
+    canvas.dataset.activity=carry?'carry':survey?'rtk':sight?'scope':note?'record':hang?'swing':walk?'walk':'idle';
+    pole.visible=carry||survey; tripod.visible=sight; pad.visible=note;
+    body.position.x=sight?-.58:survey?-.32:0;
+    if(carry){
+      pole.position.set(-.38,.04+body.position.y,1.09);
+      pole.rotation.z=.66+.04*step;
+      reach(arms[0],-.42,pole.position.y,1.02);
+    }
+    if(survey){
+      pole.position.set(1.38,.17*(1-clamp(phase-30)),.77);
+      pole.rotation.z=.28*(1-clamp(phase-30));
+      led.visible=Math.sin(t*9)>0;
+      reach(arms[1],1.36,-.64,.74);
+      head.rotation.x=.14+.09*Math.sin(t*3);
+      head.rotation.y=.42;
+    }else{head.rotation.y=0;led.visible=true;}
+    if(sight){
+      scope.rotation.y=Math.sin(t*1.75)*.65;
+      lens.rotation.x=Math.PI/2+.18*Math.cos(t*2);
+      head.rotation.y=.59; head.rotation.z=-.21;
+      body.rotation.y=.36;
+      reach(arms[1],.46,.12,1.11);
+    }
+    if(note){
+      head.rotation.x=.32+.08*Math.sin(t*4);
+      reach(arms[0],-.69,-.65,1.17);
+      reach(arms[1],.25+.29*Math.sin(t*5),-.54+.12*Math.cos(t*8),1.39);
+    }
     renderer.render(scene,camera);
   }
   root.append(style); pet.append(canvas); host.classList.add('live');
