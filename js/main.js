@@ -390,7 +390,19 @@ requireLogin();
 
 const urlParams = new URLSearchParams(window.location.search);
 
-const currentProjectId = urlParams.get("project_id");
+const currentProjectId = urlParams.get("mode") === "preview" ? null : urlParams.get("project_id");
+if (!currentProjectId) {
+  document.title = "เปิดไฟล์ GIS ชั่วคราว";
+  document.querySelector(".app-name").textContent = "เปิดไฟล์ GIS ชั่วคราว";
+  document.querySelector(".app-subtitle").textContent = "ไม่บันทึกไฟล์ · ออกจากหน้าแล้วข้อมูลจะหาย";
+  document.getElementById("back-project-btn")?.style.setProperty("display","none","important");
+  document.getElementById("show-attribute-table").textContent = "ตารางข้อมูล";
+  document.getElementById("clear-drawings").textContent = "ล้างไฟล์";
+  document.querySelector("#attribute-table b").textContent = "ข้อมูลไฟล์ชั่วคราว";
+  document.querySelector("#attribute-table thead tr").innerHTML =
+    "<th>ไฟล์</th><th>ประเภท</th><th>ข้อมูล</th><th>ขนาด</th><th>แผนที่</th>";
+  window.addEventListener("pageshow", event => { if (event.persisted) location.reload(); });
+}
 
 console.log("CURRENT PROJECT ID:", currentProjectId);
 
@@ -1434,9 +1446,9 @@ const drawControl = new L.Control.Draw({
   },
 });
 
-map.addControl(drawControl);
+if (currentProjectId) map.addControl(drawControl);
 
-loadDrawings();
+if (currentProjectId) loadDrawings().then(loadReferences).catch(error => console.warn('Reference layers', error));
 
 // ====================
 // SNAP FINISHED POLYGON
@@ -2331,7 +2343,220 @@ function getDwgModelSpaceEntities(database) {
   return entities.filter(entity => !entity.isInPaperSpace);
 }
 
-async function readDwgAsGeoJSON(file) {
+function matchesImportType(feature, kind) {
+  const type = kind === "Line" ? "LineString" : kind;
+  return [type, "Multi" + type].includes(feature.geometry?.type);
+}
+
+function cadReferenceRows(entities, kind) {
+  const rows = [];
+  for (const entity of entities) {
+    if (entity.isInPaperSpace) continue;
+    let vertices;
+    if (kind === "Point" && entity.type === "POINT") vertices = [entity.position];
+    else if (kind === "Line" && entity.type === "LINE") vertices = [entity.startPoint, entity.endPoint];
+    else if (kind === "Line" && ["LWPOLYLINE", "POLYLINE2D"].includes(entity.type)
+      && !isClosedDwgPolyline(entity)) vertices = entity.vertices;
+    else continue;
+    if (!vertices?.every(isFiniteCadPoint) || vertices.length < (kind === "Point" ? 1 : 2))
+      throw new Error("พิกัดไม่ครบใน Layer " + entity.layer);
+    const ring = [];
+    for (let i = 1; i < vertices.length; i++) {
+      const start = vertices[i - 1];
+      ring.push(...interpolateBulgeSegment(start, vertices[i], start.bulge));
+    }
+    const last = vertices.at(-1);
+    ring.push([Number(last.x), Number(last.y)]);
+    rows.push({ entity, ring });
+  }
+  return rows;
+}
+
+function createImportDialog() {
+  const dialog = document.createElement("dialog");
+  dialog.style.cssText = "width:min(350px,82vw);border:none;border-radius:20px;padding:24px;box-shadow:0 16px 65px #23051040;color:#341621;font:inherit;margin:auto";
+  dialog.id = "geometry-picker";
+  dialog.setAttribute("aria-labelledby", "geometry-title");
+  dialog.innerHTML = `
+    <style>
+      #geometry-picker::backdrop{background:#16061070;backdrop-filter:blur(3px)}
+      #geometry-picker button{cursor:pointer;font:inherit;color:#761636;background:white;border:1px solid #e8dce0;border-radius:12px}
+      #geometry-picker button[data-kind]{display:flex;align-items:center;gap:14px;width:100%;padding:13px;margin-top:10px;text-align:left}
+      #geometry-picker button:hover,#geometry-picker button:focus-visible{background:#fff3f6;border-color:#971643}
+      #geometry-picker svg{width:30px;height:30px;stroke:currentColor;stroke-width:2;fill:#f8d4df}
+      #geometry-picker small{color:#675962;margin-left:auto}
+    </style>
+    <button type="button" aria-label="ปิด" style="float:right;width:32px;height:32px">×</button>
+    <strong id="geometry-title" style="font-size:20px">นำเข้าไฟล์</strong>
+    <div style="margin:6px 0 18px;color:#675962">เลือกประเภทข้อมูลที่ต้องการนำเข้า</div>
+    <button type="button" data-kind="Point"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="6"/></svg>Point<small>จุด</small></button>
+    <button type="button" data-kind="Line"><svg viewBox="0 0 32 32"><path fill="none" d="M3 25L12 9L21 21L29 5"/></svg>Line<small>เส้น</small></button>
+    <button type="button" data-kind="Polygon"><svg viewBox="0 0 32 32"><path d="M4 12L21 3L29 19L14 28L4 23Z"/></svg>Polygon<small>แปลงที่ดิน</small></button>`;
+  dialog.addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    dialog.close();
+    if (!button.dataset.kind) return;
+    importParcelInput.dataset.kind = button.dataset.kind;
+    importParcelInput.value = "";
+    importParcelInput.accept = ".kml,.kmz,.zip,.dwg";
+    importParcelInput.click();
+  });
+  document.body.append(dialog);
+  return dialog;
+}
+
+function referenceGroup(data) {
+  const group = L.geoJSON(data, {
+    style: { color: "#007d86", weight: 4 },
+    pointToLayer: (_, latlng) => L.circleMarker(latlng, {
+      radius: 6, color: "#fff", weight: 2, fillColor: "#145fcc", fillOpacity: 1,
+    }),
+    onEachFeature(feature, layer) {
+      const detail = document.createElement("div");
+      detail.style.cssText = "white-space:pre-wrap;max-height:180px;overflow:auto";
+      detail.textContent = [data.name, ...Object.entries(feature.properties || {})
+        .map(([key, value]) => key + " = " + value)].join("\n");
+      layer.bindPopup(detail);
+    },
+  });
+  if (!group.getBounds().isValid()) throw new Error("ไม่พบพิกัดที่แสดงบนแผนที่ได้");
+  return group;
+}
+
+const previewLayers = new Map();
+
+function previewTable(body) {
+  for (const [group, data] of previewLayers) {
+    if (!map.hasLayer(group)) continue;
+    group.eachLayer(layer => {
+      const feature = layer.feature;
+      const row = body.insertRow();
+      const size = data.kind === "Polygon" ? turf.area(feature).toFixed(2) + " ตร.ม."
+        : data.kind === "Line" ? turf.length(feature, { units: "meters" }).toFixed(2) + " ม." : "—";
+      const detail = Object.entries(feature.properties || {}).map(([k,v]) => k + " = " + v).join(", ");
+      for (const value of [data.name, data.kind, detail || "—", size]) row.insertCell().textContent = value;
+      const zoom = document.createElement("button");
+      zoom.textContent = "ซูม";
+      zoom.onclick = () => layer.getBounds
+        ? map.fitBounds(layer.getBounds(), { maxZoom: 19, padding: [60, 60] })
+        : map.setView(layer.getLatLng(), 19);
+      row.insertCell().append(zoom);
+    });
+  }
+  if (!body.rows.length) {
+    const cell = body.insertRow().insertCell();
+    cell.colSpan = 5;
+    cell.textContent = "ยังไม่มีชั้นข้อมูลที่เปิดแสดง";
+  }
+}
+
+function refreshPreviewTable() {
+  if (!currentProjectId && document.getElementById("attribute-table").style.display === "block")
+    updateAttributeTable();
+}
+
+function displayReference(group, data) {
+  let panel = document.getElementById("imported-gis");
+  if (!panel) {
+    panel = document.createElement("section");
+    panel.id = "imported-gis";
+    panel.className = "layer-section";
+    panel.innerHTML = '<div class="section-header">ไฟล์นำเข้า</div>';
+    document.querySelector("#layerPanel .layer-body").prepend(panel);
+  }
+  const row = document.createElement("div");
+  row.className = "layer-row";
+  const toggle = document.createElement("input");
+  toggle.type = "checkbox";
+  toggle.checked = true;
+  toggle.setAttribute("aria-label", data.name);
+  toggle.onchange = () => {
+    if (toggle.checked) group.addTo(map);
+    else group.remove();
+    refreshPreviewTable();
+  };
+  const zoom = document.createElement("button");
+  zoom.type = "button";
+  zoom.style.cssText = "background:none;color:#761636;border:0;text-align:left;overflow-wrap:anywhere;cursor:pointer;flex:1;min-width:0";
+  zoom.textContent = data.kind + " · " + data.name;
+  zoom.onclick = () => {
+    toggle.checked = true;
+    toggle.onchange();
+    map.fitBounds(group.getBounds(), { maxZoom: 19, padding: [60, 60] });
+  };
+  row.append(toggle, zoom);
+  if (!currentProjectId) {
+    const remove = document.createElement("button");
+    remove.textContent = "×";
+    remove.title = "เอาออกจากแผนที่";
+    previewLayers.set(group, data);
+    remove.onclick = () => {
+      previewLayers.delete(group);
+      group.remove();
+      row.remove();
+      if (panel.children.length === 1) panel.remove();
+      refreshPreviewTable();
+    };
+    row.append(remove);
+  }
+  panel.append(row);
+  group.addTo(map);
+  refreshPreviewTable();
+}
+
+async function importReference(file, kind, features) {
+  const data = { type: "FeatureCollection", name: file.name, kind, features };
+  const group = referenceGroup(data);
+  if (!currentProjectId) {
+    displayReference(group, data);
+    map.fitBounds(group.getBounds(), { padding: [60, 60], maxZoom: 19 });
+    showAppPopup("เปิด " + kind + " จำนวน " + features.length + " รายการชั่วคราวแล้ว");
+    return;
+  }
+  data.source = await uploadOriginalSourceFile(file, currentProjectId);
+  const path = currentProjectId + "/references/" + data.source.path.split("/").pop().split("_", 2).join("_") + ".json";
+  const bucket = supabase.storage.from("parcel-source-files");
+  const { error } = await bucket.upload(path, new Blob([JSON.stringify(data)], { type: "application/json" }));
+  if (error) {
+    await bucket.remove([data.source.path]);
+    throw error;
+  }
+  displayReference(group, data);
+  map.fitBounds(group.getBounds(), { padding: [60, 60], maxZoom: 19 });
+  showAppPopup("บันทึก " + kind + " จำนวน " + features.length + " รายการแล้ว");
+}
+
+async function loadReferences() {
+  if (!currentProjectId) return;
+  const bucket = supabase.storage.from("parcel-source-files");
+  const folder = currentProjectId + "/references";
+  const bounds = L.latLngBounds([]);
+  for (let offset = 0; ; offset += 100) {
+    const { data: files, error } = await bucket.list(folder, { limit: 100, offset });
+    if (error) throw error;
+    for (const file of files) {
+      if (!file.name.endsWith(".json")) continue;
+      try {
+        const result = await bucket.download(folder + "/" + file.name);
+        if (result.error) throw result.error;
+        const data = JSON.parse(await result.data.text());
+        if (!["Point", "Line"].includes(data.kind)) continue;
+        const group = referenceGroup(data);
+        displayReference(group, data);
+        bounds.extend(group.getBounds());
+      } catch (error) {
+        console.warn("Reference layer", file.name, error);
+      }
+    }
+    if (files.length < 100) break;
+  }
+  if (bounds.isValid() && !drawnItems.getLayers().length)
+    map.fitBounds(bounds, { padding: [60, 60], maxZoom: 19 });
+}
+
+
+async function readDwgAsGeoJSON(file, kind = "Polygon") {
   const dwgLibrary = await loadDwgLibrary();
   const dwgReader = await getDwgReader();
   const fileBuffer = await file.arrayBuffer();
@@ -2349,6 +2574,24 @@ async function readDwgAsGeoJSON(file) {
 
     const database = dwgReader.convert(dwgPointer);
     const entities = getDwgModelSpaceEntities(database);
+
+    if (kind !== "Polygon") {
+      const rows = cadReferenceRows(entities, kind);
+      if (!rows.length) throw new Error("ไม่พบ " + kind + " ใน Model Space");
+      validateDwgParcelCoordinates(rows);
+      const mode = await detectDwgCoordinateMode(rows.flatMap(row => row.ring));
+      if (mode.type === "CANCELLED") return null;
+      const features = rows.map(({entity, ring}) => {
+        const coords = convertDwgCoordinatesToWgs84(ring, mode);
+        return {
+          type: "Feature",
+          properties: { layer: entity.layer || "", source: entity.type },
+          geometry: kind === "Point" ? { type: "Point", coordinates: coords[0] }
+            : { type: "LineString", coordinates: coords },
+        };
+      });
+      return { type: "FeatureCollection", features };
+    }
 
     const closedPolylines = entities.filter(function (entity) {
       return (
@@ -2555,13 +2798,9 @@ async function finishImportedLayers(importedLayers, fileTypeLabel) {
 }
 
 if (importParcelButton && importParcelInput) {
-  importParcelButton.addEventListener("click", function () {
-    importParcelInput.value = "";
-
-    importParcelInput.accept = ".kml,.kmz,.zip,.dwg";
-
-    importParcelInput.click();
-  });
+  const dialog = createImportDialog();
+  importParcelButton.textContent = "นำเข้าไฟล์";
+  importParcelButton.addEventListener("click", () => dialog.showModal());
 
   importParcelInput.addEventListener("change", async function () {
     const file = importParcelInput.files[0];
@@ -2570,11 +2809,8 @@ if (importParcelButton && importParcelInput) {
       return;
     }
 
-    if (!currentProjectId) {
-      showAppPopup("กรุณาเปิด Web GIS ผ่านโครงการก่อนนำเข้าไฟล์");
-
-      return;
-    }
+    const kind = importParcelInput.dataset.kind || "Polygon";
+    importParcelInput.value = "";
 
     const extension = file.name.split(".").pop().toLowerCase();
 
@@ -2685,7 +2921,7 @@ if (importParcelButton && importParcelInput) {
           "warning",
         );
 
-        geojson = await readDwgAsGeoJSON(file);
+        geojson = await readDwgAsGeoJSON(file, kind);
 
         if (!geojson) {
           return;
@@ -2706,36 +2942,13 @@ if (importParcelButton && importParcelInput) {
         return;
       }
 
-      const polygonFeatures = geojson.features.filter(function (feature) {
-        return (
-          feature.geometry &&
-          (feature.geometry.type === "Polygon" ||
-            feature.geometry.type === "MultiPolygon")
-        );
-      });
-
-      if (polygonFeatures.length === 0) {
-        showAppPopup(
-          "ไม่พบ Polygon สำหรับนำเข้า",
-          "ไม่พบข้อมูลแปลง",
-          "warning",
-        );
-
+      const features = geojson.features.filter(feature => matchesImportType(feature, kind));
+      if (!features.length) {
+        showAppPopup("ไม่พบ " + kind + " ในไฟล์นี้", "ไม่มีข้อมูลที่ตรงกัน", "warning");
         return;
       }
-
-      let totalArea = 0;
-
-      polygonFeatures.forEach(function (feature) {
-        try {
-          totalArea += turf.area(feature);
-        } catch (error) {
-          console.warn("CALCULATE IMPORT AREA ERROR:", error);
-        }
-      });
-
-      const previewMessage =
-        "พบทั้งหมด " + polygonFeatures.length + " แปลง ต้องการนำเข้าหรือไม่";
+      const previewMessage = (currentProjectId ? "บันทึกเข้าโครงการ " : "เปิดชั่วคราวโดยไม่บันทึก ") +
+        kind + " จำนวน " + features.length + " รายการจาก " + geojson.features.length + " รายการที่อ่านได้หรือไม่";
 
       const confirmedImport = await showConfirmPopup(
         previewMessage,
@@ -2746,6 +2959,11 @@ if (importParcelButton && importParcelInput) {
         return;
       }
 
+      if (!currentProjectId || kind !== "Polygon") {
+        await importReference(file, kind, features);
+        return;
+      }
+      geojson = { type: "FeatureCollection", features };
       showAppPopup(
         "กำลังอัปโหลดไฟล์ต้นฉบับ กรุณารอสักครู่",
         "บันทึกไฟล์ต้นฉบับ",
@@ -2803,7 +3021,25 @@ function downloadBlob(blob, filename) {
 // GET DRAWN POLYGON GEOJSON
 // ====================
 
-function getDrawnPolygonGeoJSON() {
+function getExportGeoJSON(splitMulti = false) {
+  if (!currentProjectId) {
+    const features = [];
+    for (const [group, data] of previewLayers) {
+      if (!map.hasLayer(group)) continue;
+      for (const feature of data.features) {
+        if (splitMulti && feature.geometry.type.startsWith("Multi")) {
+          const type = feature.geometry.type.slice(5);
+          for (const coordinates of feature.geometry.coordinates)
+            features.push({ ...feature, geometry: { type, coordinates } });
+        } else features.push(feature);
+      }
+    }
+    if (!features.length) {
+      showAppPopup("กรุณานำเข้าไฟล์และเปิดชั้นข้อมูลก่อน Export");
+      return null;
+    }
+    return { type: "FeatureCollection", features };
+  }
   const geojson = drawnItems.toGeoJSON();
 
   if (!geojson.features || geojson.features.length === 0) {
@@ -2845,7 +3081,7 @@ const exportShpButton = document.getElementById("export-shp");
 
 if (exportShpButton) {
   exportShpButton.addEventListener("click", function () {
-    const geojson = getDrawnPolygonGeoJSON();
+    const geojson = getExportGeoJSON(true);
 
     if (!geojson) {
       return;
@@ -2854,6 +3090,8 @@ if (exportShpButton) {
     shpwrite.download(geojson, {
       folder: "SHP_Export",
       types: {
+        point: "points",
+        polyline: "lines",
         polygon: "parcel",
       },
     });
@@ -2874,7 +3112,7 @@ if (exportKmlButton) {
       return;
     }
 
-    const geojson = getDrawnPolygonGeoJSON();
+    const geojson = getExportGeoJSON();
 
     if (!geojson) {
       return;
@@ -2913,7 +3151,7 @@ if (exportKmzButton) {
       return;
     }
 
-    const geojson = getDrawnPolygonGeoJSON();
+    const geojson = getExportGeoJSON();
 
     if (!geojson) {
       return;
@@ -2949,6 +3187,7 @@ function updateAttributeTable() {
   }
 
   tableBody.innerHTML = "";
+  if (!currentProjectId) return previewTable(tableBody);
 
   let index = 1;
 
@@ -3129,6 +3368,15 @@ const clearButton = document.getElementById("clear-drawings");
 
 if (clearButton) {
   clearButton.addEventListener("click", async function () {
+    if (!currentProjectId) {
+      if (!previewLayers.size) return showAppPopup("ยังไม่มีไฟล์ชั่วคราว");
+      if (!(await showConfirmPopup("เอาไฟล์ชั่วคราวทั้งหมดออกจากแผนที่ รวมชั้นที่ซ่อนไว้ด้วยหรือไม่", "ล้างไฟล์"))) return;
+      for (const group of previewLayers.keys()) group.remove();
+      previewLayers.clear();
+      document.getElementById("imported-gis")?.remove();
+      updateAttributeTable();
+      return;
+    }
     const confirmDelete = await showConfirmPopup(
       "ต้องการลบแปลงทั้งหมดของโครงการนี้ใช่หรือไม่ ?",
       "ยืนยันการลบแปลง",
