@@ -1,4 +1,5 @@
 import { CONFIG } from "./config.js";
+import { installStreetView } from "./street-view.js";
 
 import { loadKMLLayer, loadShapefileLayer } from "./layers.js";
 
@@ -1586,6 +1587,7 @@ const drawControl = new L.Control.Draw({
 
 map.addControl(drawControl);
 addDrawingStyleControl();
+installStreetView(map, L);
 
 if (currentProjectId) loadDrawings().then(loadReferences).catch(error => console.warn('Reference layers', error));
 
