@@ -949,6 +949,7 @@ async function saveDrawings(newDwgLayers = null) {
 
     for (const layer of polygonLayers) {
       const geojson = layer.toGeoJSON();
+      if (layer._gisStyle) geojson.properties = { ...geojson.properties, gis_style: layer._gisStyle };
 
       const props =
         layer.feature && layer.feature.properties
@@ -1139,18 +1140,14 @@ async function loadDrawings() {
       }
 
       L.geoJSON(item.geojson, {
-        style: {
-          color: "#00bcd4",
-          weight: 3,
-          opacity: 1,
-          fillColor: "#00bcd4",
-          fillOpacity: 0.18,
-        },
+        style: feature => drawPathOptions(normalizeDrawingStyle(feature.properties?.gis_style, EXISTING_PARCEL_STYLE)),
 
         onEachFeature: function (feature, layer) {
+          layer._gisStyle = normalizeDrawingStyle(feature.properties?.gis_style, EXISTING_PARCEL_STYLE);
           layer.feature = {
             type: "Feature",
             properties: {
+              gis_style: layer._gisStyle,
               name: item.parcel_name || "",
               owner: item.owner || "",
               note: item.note || "",
@@ -1299,6 +1296,7 @@ function openParcelForm(layer) {
       layer.feature = {
         type: "Feature",
         properties: {
+          ...(layer._gisStyle ? { gis_style: layer._gisStyle } : {}),
           name: nameInput.value || "parcel",
           owner: ownerInput.value || "",
           docno: docnoInput.value || "",
@@ -1389,11 +1387,61 @@ function buildParcelPopupContent(layer) {
 // BIND POPUP
 // ====================
 
+
+const measurementPopupOptions = { minWidth: 260, maxWidth: 340, className: "gis-measure-popup", autoPanPadding: L.point(24, 24) };
+
+function measurementPopup(title, rows, metric = false) {
+  const root = document.createElement("div");
+  root.className = "gis-measure-card";
+  const header = document.createElement("h3");
+  header.textContent = title;
+  root.append(header);
+  const body = document.createElement("div");
+  body.className = "gis-measure-body";
+  rows.forEach(([label, value], index) => {
+    const row = document.createElement("div");
+    row.className = metric && index === 0 ? "gis-measure-metric" : "gis-measure-row";
+    const caption = document.createElement("span");
+    caption.textContent = label;
+    const number = document.createElement("strong");
+    number.textContent = value;
+    row.append(caption, number);
+    body.append(row);
+  });
+  root.append(body);
+  return root;
+}
+
+function bindMeasurementPopup(layer) {
+  if (layer instanceof L.Marker) {
+    const p = layer.getLatLng();
+    layer.bindPopup(measurementPopup("พิกัดตำแหน่ง", [
+      ["ละติจูด (Latitude)", p.lat.toFixed(6)],
+      ["ลองจิจูด (Longitude)", p.lng.toFixed(6)],
+    ]), measurementPopupOptions);
+  } else if (layer instanceof L.Polyline && !(layer instanceof L.Polygon)) {
+    layer.bindPopup(measurementPopup("ข้อมูลเส้น", [
+      ["ระยะทางรวม", formatDistance(calculatePolylineDistance(layer.getLatLngs()))],
+    ], true), measurementPopupOptions);
+  }
+}
+
 function bindAreaPopup(layer) {
+  if (!currentProjectId) {
+    const area = formatThaiArea(getLayerAreaInfo(layer).displayArea);
+    layer.bindPopup(measurementPopup(layer.feature?.properties?.name || "ข้อมูลแปลง", [
+      ["พื้นที่ (ตารางเมตร)", area.squareMeters + " ตร.ม."],
+      ["ไร่ – งาน – ตารางวา", area.thaiArea],
+    ], true), measurementPopupOptions);
+    return;
+  }
   const popupContent = buildParcelPopupContent(layer);
 
   layer.bindPopup(popupContent, {
-    maxWidth: 320,
+    minWidth: 280,
+    maxWidth: 380,
+    className: "gis-parcel-popup",
+    autoPanPadding: L.point(24, 24),
   });
 }
 
@@ -1401,40 +1449,130 @@ function bindAreaPopup(layer) {
 // DRAW CONTROL
 // ====================
 
+
+const DEFAULT_DRAW_STYLE = { color: "#ffdc43", weight: 4, fill: true, fillOpacity: 0.15 };
+const EXISTING_PARCEL_STYLE = { color: "#00bcd4", weight: 3, fill: true, fillOpacity: 0.18 };
+let drawingStyle = { ...DEFAULT_DRAW_STYLE };
+
+function normalizeDrawingStyle(style = {}, fallback = DEFAULT_DRAW_STYLE) {
+  const color = /^#[0-9a-f]{6}$/i.test(style?.color || "") ? style.color : fallback.color;
+  const weight = Number(style?.weight);
+  const fillOpacity = Number(style?.fillOpacity);
+  return {
+    color,
+    weight: Number.isFinite(weight) ? Math.min(10, Math.max(1, weight)) : fallback.weight,
+    fill: typeof style?.fill === "boolean" ? style.fill : fallback.fill,
+    fillOpacity: Number.isFinite(fillOpacity) ? Math.min(0.8, Math.max(0, fillOpacity)) : fallback.fillOpacity,
+  };
+}
+
+function drawPathOptions(s, isArea = true) {
+  return {
+    color: s.color, weight: s.weight, opacity: 1, lineCap: "round", lineJoin: "round",
+    fill: isArea && s.fill, fillColor: s.color, fillOpacity: isArea && s.fill ? s.fillOpacity : 0,
+    className: "gis-drawn-path",
+  };
+}
+
+function drawingOptions() {
+  return {
+    polygon: { shapeOptions: drawPathOptions(drawingStyle), guidelineDistance: 8 },
+    rectangle: { shapeOptions: drawPathOptions(drawingStyle) },
+    polyline: { shapeOptions: drawPathOptions(drawingStyle, false), guidelineDistance: 8 },
+  };
+}
+
+function addDrawingStyleControl() {
+  const control = L.control({ position: "topleft" });
+  control.onAdd = function () {
+    const root = L.DomUtil.create("div", "gis-style-control");
+    root.innerHTML = `
+      <button type="button" class="gis-style-trigger" title="รูปแบบการวาด" aria-label="รูปแบบการวาด" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19 17 6l3 3L7 22H4z"/><path d="m14 9 3 3M3 4h8M3 8h5"/></svg>
+      </button>
+      <section class="gis-style-panel" hidden>
+        <div class="gis-style-title"><strong>รูปแบบการวาด</strong><button type="button" class="gis-style-close" aria-label="ปิด">×</button></div>
+        <div class="gis-style-preview" aria-hidden="true"><svg viewBox="0 0 180 52"><path d="M12 40 40 9 105 13 158 39 12 40Z" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
+        <label class="gis-style-row">สีเส้นและแปลง <input type="color" class="gis-style-color" value="#ffdc43"></label>
+        <label class="gis-style-label">ความหนาเส้น <output class="gis-style-weight-value">4 px</output></label>
+        <input class="gis-style-weight" type="range" min="1" max="10" step="1" value="4" aria-label="ความหนาเส้น">
+        <label class="gis-style-row">แสดงสีภายในแปลง <input class="gis-style-fill" type="checkbox" checked></label>
+        <label class="gis-style-label">ความทึบของสี <output class="gis-style-opacity-value">15%</output></label>
+        <input class="gis-style-opacity" type="range" min="0" max="80" step="5" value="15" aria-label="ความทึบของสีภายในแปลง">
+        <div class="gis-style-footer"><span>ใช้กับรูปที่วาดถัดไป</span><button type="button" class="gis-style-reset">ค่าเริ่มต้น</button></div>
+        <div class="gis-style-apply" hidden><label>ปรับรูปที่วาดแล้ว<select class="gis-style-target" aria-label="รูปที่ต้องการปรับ"></select></label><button type="button" class="gis-style-apply-button">ใช้รูปแบบกับรูปที่เลือก</button></div>
+      </section>`;
+    L.DomEvent.disableClickPropagation(root);
+    L.DomEvent.disableScrollPropagation(root);
+    root.addEventListener("keydown", event => event.stopPropagation());
+    const get = selector => root.querySelector(selector);
+    const panel = get(".gis-style-panel"), trigger = get(".gis-style-trigger");
+    const color = get(".gis-style-color"), weight = get(".gis-style-weight");
+    const fill = get(".gis-style-fill"), opacity = get(".gis-style-opacity");
+    const target = get(".gis-style-target"), apply = get(".gis-style-apply");
+    const applyButton = get(".gis-style-apply-button");
+    function refreshTargets() {
+      const previous = target.value;
+      target.replaceChildren();
+      if (currentProjectId) return;
+      let number = 0;
+      drawnItems.eachLayer(layer => {
+        if (!(layer instanceof L.Polyline)) return;
+        const option = document.createElement("option");
+        option.value = String(L.stamp(layer));
+        option.textContent = (layer instanceof L.Polygon ? "แปลง" : "เส้น") + " " + (++number);
+        target.append(option);
+      });
+      if ([...target.options].some(option => option.value === previous)) target.value = previous;
+      apply.hidden = target.options.length === 0;
+    }
+    function update() {
+      drawingStyle = normalizeDrawingStyle({ color: color.value, weight: Number(weight.value), fill: fill.checked, fillOpacity: Number(opacity.value) / 100 });
+      get(".gis-style-weight-value").textContent = drawingStyle.weight + " px";
+      get(".gis-style-opacity-value").textContent = opacity.value + "%";
+      opacity.disabled = !fill.checked;
+      const path = get(".gis-style-preview path");
+      path.setAttribute("stroke", drawingStyle.color);
+      path.setAttribute("stroke-width", drawingStyle.weight);
+      path.setAttribute("fill", drawingStyle.fill ? drawingStyle.color : "none");
+      path.setAttribute("fill-opacity", drawingStyle.fillOpacity);
+      drawControl.setDrawingOptions(drawingOptions());
+    }
+    function setOpen(open) {
+      panel.hidden = !open;
+      trigger.setAttribute("aria-expanded", String(open));
+      if (open) refreshTargets();
+    }
+    trigger.addEventListener("click", () => setOpen(panel.hidden));
+    get(".gis-style-close").addEventListener("click", () => setOpen(false));
+    [color, weight, fill, opacity].forEach(input => input.addEventListener("input", update));
+    get(".gis-style-reset").addEventListener("click", () => {
+      color.value = DEFAULT_DRAW_STYLE.color;
+      weight.value = DEFAULT_DRAW_STYLE.weight;
+      fill.checked = DEFAULT_DRAW_STYLE.fill;
+      opacity.value = DEFAULT_DRAW_STYLE.fillOpacity * 100;
+      update();
+    });
+    applyButton.addEventListener("click", () => {
+      const layer = drawnItems.getLayer(Number(target.value));
+      if (currentProjectId || !(layer instanceof L.Polyline)) return;
+      layer._gisStyle = { ...drawingStyle };
+      layer.setStyle(drawPathOptions(layer._gisStyle, layer instanceof L.Polygon));
+      if (layer.feature) layer.feature.properties = { ...layer.feature.properties, gis_style: layer._gisStyle };
+    });
+    drawnItems.on("layeradd layerremove", refreshTargets);
+    map.on("draw:drawstart draw:editstart draw:deletestart", () => setOpen(false));
+    update();
+    return root;
+  };
+  control.addTo(map);
+}
+
 const drawControl = new L.Control.Draw({
   position: "topleft",
 
   draw: {
-    polygon: {
-      shapeOptions: {
-        color: "#00bcd4",
-        weight: 3,
-        opacity: 1,
-        fillColor: "#00bcd4",
-        fillOpacity: 0.18,
-      },
-    },
-
-    rectangle: {
-      shapeOptions: {
-        color: "#4caf50",
-        weight: 3,
-        opacity: 1,
-        fillColor: "#4caf50",
-        fillOpacity: 0.18,
-      },
-    },
-
-    polyline: {
-      shapeOptions: {
-        color: "#ff9800",
-        weight: 5,
-        opacity: 1,
-        lineCap: "round",
-        lineJoin: "round",
-      },
-    },
-
+    ...drawingOptions(),
     circle: false,
     marker: true,
     circlemarker: false,
@@ -1447,6 +1585,7 @@ const drawControl = new L.Control.Draw({
 });
 
 map.addControl(drawControl);
+addDrawingStyleControl();
 
 if (currentProjectId) loadDrawings().then(loadReferences).catch(error => console.warn('Reference layers', error));
 
@@ -1509,6 +1648,11 @@ map.on(L.Draw.Event.CREATED, async function (event) {
   const layer = event.layer;
 
   const layerType = event.layerType;
+  if (layer instanceof L.Polyline) {
+    layer._gisStyle = { ...drawingStyle };
+    layer.setStyle(drawPathOptions(layer._gisStyle, layer instanceof L.Polygon));
+    layer.feature = { type: "Feature", properties: { gis_style: layer._gisStyle }, geometry: null };
+  }
 
   // ====================
   // ADD TO MAP
@@ -1552,35 +1696,9 @@ map.on(L.Draw.Event.CREATED, async function (event) {
   // MARKER POPUP
   // ====================
 
-  if (layerType === "marker") {
-    const latlng = layer.getLatLng();
-
-    layer.bindPopup(
-      "<b>พิกัดตำแหน่ง</b><br>" +
-        "Latitude: " +
-        latlng.lat.toFixed(6) +
-        "<br>" +
-        "Longitude: " +
-        latlng.lng.toFixed(6),
-    );
-
-    setTimeout(function () {
-      layer.openPopup();
-    }, 200);
-  }
-
-  // ====================
-  // POLYLINE POPUP
-  // ====================
-
-  if (layerType === "polyline") {
-    const distance = calculatePolylineDistance(layer.getLatLngs());
-
-    layer.bindPopup("<b>ระยะทางที่วัด</b><br>" + formatDistance(distance));
-
-    setTimeout(function () {
-      layer.openPopup();
-    }, 200);
+  if (layerType === "marker" || layerType === "polyline") {
+    bindMeasurementPopup(layer);
+    setTimeout(() => layer.openPopup(), 200);
   }
 
   // ====================
@@ -1620,11 +1738,8 @@ map.on("draw:edited", async function (event) {
   event.layers.eachLayer(function (layer) {
     if (layer instanceof L.Polygon) {
       bindAreaPopup(layer);
-    } else if (layer instanceof L.Marker) {
-      const p = layer.getLatLng();
-      layer.bindPopup("<b>พิกัดตำแหน่ง</b><br>Latitude: " + p.lat.toFixed(6) + "<br>Longitude: " + p.lng.toFixed(6));
-    } else if (layer instanceof L.Polyline) {
-      layer.bindPopup("<b>ระยะทางรวม</b><br>" + formatDistance(calculatePolylineDistance(layer.getLatLngs())));
+    } else if (layer instanceof L.Marker || layer instanceof L.Polyline) {
+      bindMeasurementPopup(layer);
     }
   });
 
@@ -3315,13 +3430,7 @@ function updateAttributeTable() {
       const saved = await openParcelForm(layer);
 
       if (!saved) {
-        layer.setStyle({
-          color: "#00bcd4",
-          weight: 3,
-          opacity: 1,
-          fillColor: "#00bcd4",
-          fillOpacity: 0.18,
-        });
+        layer.setStyle(drawPathOptions(layer._gisStyle || EXISTING_PARCEL_STYLE));
 
         return;
       }
@@ -3330,13 +3439,7 @@ function updateAttributeTable() {
 
       await saveDrawings();
 
-      layer.setStyle({
-        color: "#00bcd4",
-        weight: 3,
-        opacity: 1,
-        fillColor: "#00bcd4",
-        fillOpacity: 0.18,
-      });
+      layer.setStyle(drawPathOptions(layer._gisStyle || EXISTING_PARCEL_STYLE));
 
       updateAttributeTable();
     });
