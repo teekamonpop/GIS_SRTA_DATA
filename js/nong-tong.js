@@ -41,7 +41,7 @@
     @media(max-height:480px){:host{bottom:74px}#pet{width:55px}} @media print{:host{display:none}}
   </style>
   <div id="bubble" role="status" hidden><strong>กวางตุ้ง · กอริลลาขี้โวยวาย</strong><span></span></div>
-  <button id="pet" type="button" aria-label="คุยกับกวางตุ้ง กอริลลาขี้โวยวายจากปัตตานี" title="กวางตุ้ง • ลากขึ้นแล้วปล่อย">
+  <button id="pet" type="button" aria-label="คุยกับกวางตุ้ง กอริลลาขี้โวยวายจากปัตตานี" title="กวางตุ้ง • ลากแล้วสะบัดได้ทุกทิศ">
   <svg viewBox="0 0 120 139" aria-hidden="true">
     <defs>
       <radialGradient id="fur" cx=".38" cy=".2" r=".83"><stop stop-color="#596071"/><stop offset="1" stop-color="#191925"/></radialGradient>
@@ -104,22 +104,34 @@
   }
   get('#fold').onclick = () => fold(true);
   const lines = ['พี่หลวง วันนี้ไปวัดที่ไหนกันดี?', 'ผมมาจากปัตตานี กล้วยอยู่ไหนนิ?', 'แลดี ๆ ตะ หมุดอยู่ตรงนี้!', 'เงินเดือนออกเป็นกล้วยได้หม้าย?'];
-  // Vertical drag keeps the survey station fixed beneath the mascot.
+  // Pointer drag and throw in viewport coordinates.
   const shout = 'โยนกูลงมาทำไหร๋ เย็ดแหม่ม หัวดอ';
-  let grab=null, flight=0, suppress=false, lift=0;
+  let grab=null, flight=0, suppress=false, recovery=0, returning=null;
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
   const sound=window.speechSynthesis;
   sound?.getVoices();
-  function moveUp(px) {
-    lift=px;
-    host.style.translate='0 '+(-px)+'px';
+  const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+  function place(g){
+    g.x=clamp(g.x,6,innerWidth-host.offsetWidth-8);
+    g.y=clamp(g.y,4,innerHeight-host.offsetHeight-4);
+    host.style.left=g.x+'px';host.style.top=g.y+'px';
+    host.classList.toggle('land-left',g.x+host.offsetWidth/2<innerWidth/2);
   }
-  function land(complain) {
-    cancelAnimationFrame(flight);
-    flight=0;grab=null;
-    moveUp(0);
-    host.classList.remove('lifted');
-    if (!complain) return;
+  function restore(){
+    clearTimeout(recovery); recovery=0;
+    const last=host.getBoundingClientRect();
+    host.classList.remove('thrown','land-left','impact','lifted');
+    host.style.left='';host.style.top='';
+    if(!reducedMotion.matches&&!host.classList.contains('small')){
+      const dest=host.getBoundingClientRect();
+      returning=host.animate([{translate:(last.left-dest.left)+'px '+(last.top-dest.top)+'px'},{translate:'0px 0px'}],{duration:750,easing:'ease-in-out'});
+    }
+  }
+  function land(complain){
+    cancelAnimationFrame(flight);flight=0;grab=null;
+    host.classList.remove('impact','lifted');
+    if(!complain){restore();return;}
+    recovery=setTimeout(restore,2100);
     say(shout,'mad');
     const voice=sound?.getVoices().find(v=>v.localService && /^th(-|_|$)/i.test(v.lang));
     if(voice&&!sound.speaking&&!sound.pending){
@@ -131,34 +143,52 @@
   pet.addEventListener('pointerdown',e=>{
     if(e.button!==0||!e.isPrimary||grab||flight||host.classList.contains('small'))return;
     suppress=false;
-    grab={id:e.pointerId,y:e.clientY,max:Math.max(0,host.getBoundingClientRect().top-8)};
+    const rect=host.getBoundingClientRect();
+    grab={id:e.pointerId,px:e.clientX,py:e.clientY,left:rect.left,top:rect.top,
+      x:rect.left,y:rect.top,vx:0,vy:0,time:e.timeStamp};
     pet.setPointerCapture(e.pointerId);
   });
   pet.addEventListener('pointermove',e=>{
-    if(!grab||grab.id!==e.pointerId)return;
-    const distance=Math.min(grab.max,Math.max(0,grab.y-e.clientY));
-    if(!suppress&&distance<8)return;
+    const g=grab;
+    if(!g||g.id!==e.pointerId)return;
+    const dx=e.clientX-g.px,dy=e.clientY-g.py;
+    if(!suppress&&Math.hypot(dx,dy)<7)return;
     if(!suppress){
       suppress=true;taps=0;clearTimeout(retreat);clearTimeout(eating);
-      bubble.hidden=true;pet.className='';host.classList.add('lifted');
+      clearTimeout(recovery);recovery=0;returning?.cancel();
+      bubble.hidden=true;pet.className='';host.classList.add('thrown','lifted');
     }
-    moveUp(distance);
+    const dt=Math.max(12,e.timeStamp-g.time)/1000;
+    const oldX=g.x,oldY=g.y;
+    g.x=g.left+dx;g.y=g.top+dy;place(g);
+    g.vx=clamp((g.x-oldX)/dt,-2100,2100);
+    g.vy=clamp((g.y-oldY)/dt,-1650,1800);
+    g.time=e.timeStamp;
   });
   pet.addEventListener('pointerup',e=>{
-    if(!grab||grab.id!==e.pointerId)return;
+    const g=grab;
+    if(!g||g.id!==e.pointerId)return;
     grab=null;
     if(!suppress)return;
-    if(lift<20||reducedMotion.matches){land(lift>=20);return;}
-    let velocity=0,lastTime=performance.now(),bounce=0;
+    if(e.timeStamp-g.time>95)g.vx=g.vy=0;
+    if(reducedMotion.matches){g.y=innerHeight;place(g);land(true);return;}
+    let last=performance.now(),hit=0,bounced=false;
     function fall(now){
-      const dt=Math.min(.05,Math.max(0,(now-lastTime)/1000));lastTime=now;
-      velocity+=2700*dt;
-      const height=lift-velocity*dt;
-      if(height<=0){
-        if(bounce++||velocity<300){land(true);return;}
-        velocity*=-.27;
+      const dt=clamp((now-last)/1000,0,.035);last=now;
+      const floor=innerHeight-host.offsetHeight-4;
+      if(hit){
+        if(now-hit<175){flight=requestAnimationFrame(fall);return;}
+        host.classList.remove('impact');hit=0;
       }
-      moveUp(Math.max(0,height));
+      g.vy+=2700*dt;g.x+=g.vx*dt;g.y+=g.vy*dt;
+      if(g.x<6||g.x>innerWidth-host.offsetWidth-8)g.vx*=-.42;
+      if(g.y<4)g.vy=Math.abs(g.vy)*.28;
+      place(g);
+      if(g.y>=floor){
+        if(bounced){land(true);return;}
+        bounced=true;hit=now;host.classList.add('impact');
+        g.vy=-clamp(g.vy*.31,260,650);g.vx*=.32;
+      }
       flight=requestAnimationFrame(fall);
     }
     flight=requestAnimationFrame(fall);
@@ -166,10 +196,11 @@
   pet.addEventListener('click',e=>{
     if((suppress||flight)&&e.detail!==0){e.stopImmediatePropagation();e.preventDefault();}
   },true);
-  function abortLift(){if(grab||flight)land(false);}
+  function abortLift(){if(grab||flight||recovery)land(false);}
   pet.addEventListener('pointercancel',abortLift);
   pet.addEventListener('lostpointercapture',()=>{if(grab)abortLift();});
   window.addEventListener('blur',abortLift);
+  window.addEventListener('resize',abortLift);
   document.addEventListener('tong-busy',abortLift);
   get('#fold').addEventListener('click',abortLift);
   pet.onclick = () => {
@@ -193,7 +224,7 @@
   try { if (localStorage.getItem('tong-fold') === '1') fold(true); } catch {}
   for (const name of ['keydown','pointerdown','wheel']) document.addEventListener(name, resetIdle, {passive:true});
   resetIdle();
-  import("./tong-3d.js?v=drop1").then(m => m.animateTong(host, root)).catch(() => { /* Keep the animated SVG on devices without WebGL. */ });
+  import("./tong-3d.js?v=throw2").then(m => m.animateTong(host, root)).catch(() => { /* Keep the animated SVG on devices without WebGL. */ });
   say('หวัดดีพี่! ผมกวางตุ้ง จากปัตตานีครับ');
   const reactions = {draw:['แลดี ๆ ตะ ตีแปลงให้ตรงนิ!','wave'],saved:['เออ! บันทึกเรียบร้อย หรอยเลย!','wave'],error:['บันทึกไม่ผ่านหล่าว! ลองเช็กข้อมูลตะ','mad']};
   document.addEventListener('tong-action', e => {

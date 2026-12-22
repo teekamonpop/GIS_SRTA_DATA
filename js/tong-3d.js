@@ -387,6 +387,14 @@ export function animateTong(host, root) {
       arms.forEach((arm,j)=>arm.rotation.z=(j?1:-1)*(2.47+.19*Math.sin(t*13)));
       legs.forEach((leg,j)=>leg.rotation.x=(j?1:-1)*.72*Math.sin(t*15));
     }
+    if(host.classList.contains('impact')){
+      canvas.dataset.activity='impact';
+      body.position.y=-.28;body.rotation.z=.09;
+      head.rotation.x=.47;mouth.scale.y=.27;
+      arms.forEach((a,j)=>{a.rotation.set(-.25,0,(j?1:-1)*1.38);});
+      legs.forEach((leg,j)=>leg.rotation.set(-1.12,0,(j?1:-1)*.92));
+      eyes.forEach(eye=>eye.scale.y=.08);
+    }else legs.forEach(leg=>leg.rotation.z=0);
     renderer.render(scene,camera);
   }
   root.append(style); pet.append(canvas); host.classList.add('live');
