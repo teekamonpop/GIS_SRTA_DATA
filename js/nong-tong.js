@@ -10,7 +10,7 @@
     :host(.away){right:calc(100% - 116px)}
     button{font:inherit;cursor:pointer;pointer-events:auto;border:0;padding:0;background:transparent;color:inherit}
     button:focus-visible{outline:3px solid #f4b62a;outline-offset:2px}
-    #pet{display:block;width:88px;border-radius:45%;filter:drop-shadow(0 4px 3px #20131d40);touch-action:manipulation}
+    #pet{display:block;width:88px;border-radius:45%;filter:drop-shadow(0 4px 3px #20131d40);touch-action:none;user-select:none;cursor:grab}
     svg{display:block;width:100%;overflow:visible}
     #bubble{position:absolute;bottom:100%;right:2px;background:white;border-radius:17px 17px 3px 17px;padding:11px 15px;width:max-content;max-width:min(224px,calc(100vw - 88px));box-shadow:0 5px 24px #27131b38;overflow-wrap:anywhere}
     :host(.away) #bubble{left:0;right:auto;border-radius:17px 17px 17px 3px}
@@ -41,7 +41,7 @@
     @media(max-height:480px){:host{bottom:74px}#pet{width:55px}} @media print{:host{display:none}}
   </style>
   <div id="bubble" role="status" hidden><strong>กวางตุ้ง · กอริลลาขี้โวยวาย</strong><span></span></div>
-  <button id="pet" type="button" aria-label="คุยกับกวางตุ้ง กอริลลาขี้โวยวายจากปัตตานี" title="กวางตุ้ง • ปัตตานี">
+  <button id="pet" type="button" aria-label="คุยกับกวางตุ้ง กอริลลาขี้โวยวายจากปัตตานี" title="กวางตุ้ง • ลากขึ้นแล้วปล่อย">
   <svg viewBox="0 0 120 139" aria-hidden="true">
     <defs>
       <radialGradient id="fur" cx=".38" cy=".2" r=".83"><stop stop-color="#596071"/><stop offset="1" stop-color="#191925"/></radialGradient>
@@ -104,6 +104,74 @@
   }
   get('#fold').onclick = () => fold(true);
   const lines = ['พี่หลวง วันนี้ไปวัดที่ไหนกันดี?', 'ผมมาจากปัตตานี กล้วยอยู่ไหนนิ?', 'แลดี ๆ ตะ หมุดอยู่ตรงนี้!', 'เงินเดือนออกเป็นกล้วยได้หม้าย?'];
+  // Vertical drag keeps the survey station fixed beneath the mascot.
+  const shout = 'โยนกูลงมาทำไหร๋ เย็ดแหม่ม หัวดอ';
+  let grab=null, flight=0, suppress=false, lift=0;
+  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+  const sound=window.speechSynthesis;
+  sound?.getVoices();
+  function moveUp(px) {
+    lift=px;
+    host.style.translate='0 '+(-px)+'px';
+  }
+  function land(complain) {
+    cancelAnimationFrame(flight);
+    flight=0;grab=null;
+    moveUp(0);
+    host.classList.remove('lifted');
+    if (!complain) return;
+    say(shout,'mad');
+    const voice=sound?.getVoices().find(v=>v.localService && /^th(-|_|$)/i.test(v.lang));
+    if(voice&&!sound.speaking&&!sound.pending){
+      const line=new SpeechSynthesisUtterance(shout);
+      line.voice=voice;line.lang=voice.lang;line.rate=1.12;line.pitch=.85;
+      sound.speak(line);
+    }
+  }
+  pet.addEventListener('pointerdown',e=>{
+    if(e.button!==0||!e.isPrimary||grab||flight||host.classList.contains('small'))return;
+    suppress=false;
+    grab={id:e.pointerId,y:e.clientY,max:Math.max(0,host.getBoundingClientRect().top-8)};
+    pet.setPointerCapture(e.pointerId);
+  });
+  pet.addEventListener('pointermove',e=>{
+    if(!grab||grab.id!==e.pointerId)return;
+    const distance=Math.min(grab.max,Math.max(0,grab.y-e.clientY));
+    if(!suppress&&distance<8)return;
+    if(!suppress){
+      suppress=true;taps=0;clearTimeout(retreat);clearTimeout(eating);
+      bubble.hidden=true;pet.className='';host.classList.add('lifted');
+    }
+    moveUp(distance);
+  });
+  pet.addEventListener('pointerup',e=>{
+    if(!grab||grab.id!==e.pointerId)return;
+    grab=null;
+    if(!suppress)return;
+    if(lift<20||reducedMotion.matches){land(lift>=20);return;}
+    let velocity=0,lastTime=performance.now(),bounce=0;
+    function fall(now){
+      const dt=Math.min(.05,Math.max(0,(now-lastTime)/1000));lastTime=now;
+      velocity+=2700*dt;
+      const height=lift-velocity*dt;
+      if(height<=0){
+        if(bounce++||velocity<300){land(true);return;}
+        velocity*=-.27;
+      }
+      moveUp(Math.max(0,height));
+      flight=requestAnimationFrame(fall);
+    }
+    flight=requestAnimationFrame(fall);
+  });
+  pet.addEventListener('click',e=>{
+    if((suppress||flight)&&e.detail!==0){e.stopImmediatePropagation();e.preventDefault();}
+  },true);
+  function abortLift(){if(grab||flight)land(false);}
+  pet.addEventListener('pointercancel',abortLift);
+  pet.addEventListener('lostpointercapture',()=>{if(grab)abortLift();});
+  window.addEventListener('blur',abortLift);
+  document.addEventListener('tong-busy',abortLift);
+  get('#fold').addEventListener('click',abortLift);
   pet.onclick = () => {
     if (host.classList.contains('small')) { fold(false); say('เรียกผมหล่าว!'); return; }
     const now = Date.now();
@@ -125,7 +193,7 @@
   try { if (localStorage.getItem('tong-fold') === '1') fold(true); } catch {}
   for (const name of ['keydown','pointerdown','wheel']) document.addEventListener(name, resetIdle, {passive:true});
   resetIdle();
-  import("./tong-3d.js?v=field4").then(m => m.animateTong(host, root)).catch(() => { /* Keep the animated SVG on devices without WebGL. */ });
+  import("./tong-3d.js?v=drop1").then(m => m.animateTong(host, root)).catch(() => { /* Keep the animated SVG on devices without WebGL. */ });
   say('หวัดดีพี่! ผมกวางตุ้ง จากปัตตานีครับ');
   const reactions = {draw:['แลดี ๆ ตะ ตีแปลงให้ตรงนิ!','wave'],saved:['เออ! บันทึกเรียบร้อย หรอยเลย!','wave'],error:['บันทึกไม่ผ่านหล่าว! ลองเช็กข้อมูลตะ','mad']};
   document.addEventListener('tong-action', e => {

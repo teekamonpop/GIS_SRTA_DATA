@@ -216,14 +216,15 @@ export function animateTong(host, root) {
       caught='';tag.hidden=true;canvas.dataset.activity='';host.style.transform='';elapsed=0;overrideUntil=0;return;
     }
     if(document.hidden||pause)return;
-    const mood=pet.className;
+    const lifted=host.classList.contains('lifted');
+    const mood=lifted?'lift':pet.className;
     if(mood!==lastMood){
       moodAt=now;lastMood=mood;
       if(mood==='walk'){from=x;to=x>.5?0:1;overrideUntil=now+1000;}
     }
     const reacting=now-moodAt<1900 && ['wave','mad'].includes(mood);
     const rest=mood==='sleep'||mood==='eat';
-    if(!caught&&!reacting&&!rest&&now>overrideUntil&&!pet.matches(':hover,:focus-visible'))elapsed+=dt;
+    if(!lifted&&!caught&&!reacting&&!rest&&now>overrideUntil&&!pet.matches(':hover,:focus-visible'))elapsed+=dt;
     // Walk a third of the route, lower the pole, observe, then lift before moving.
     const t=now/1000, phase=elapsed%110;
     const local=(phase-56)%6;
@@ -236,7 +237,7 @@ export function animateTong(host, root) {
     const walkingOut=field&&stop<0;
     const returning=phase>=34&&phase<46;
     let walk=false;
-    if(now<overrideUntil){
+    if(lifted){overrideUntil=0;}else if(now<overrideUntil){
       x=from+(to-from)*clamp(1-(overrideUntil-now)/1000);walk=true;
       elapsed=to?34:0;
     }else if(!rest){
@@ -244,7 +245,7 @@ export function animateTong(host, root) {
       x=field?(station+ease(legTime/5))/3:phase<1?0:1-ease((phase-34)/12);
     }
 
-    if(extra==='dog'&&!rest&&now>=overrideUntil)x=ease(1-Math.abs(local-3)/3);
+    if(!lifted&&extra==='dog'&&!rest&&now>=overrideUntil)x=ease(1-Math.abs(local-3)/3);
     const room=Math.max(0,innerWidth-host.offsetWidth-38);
     const dx=-x*room;
     host.style.transform='translate3d('+dx+'px,0,0)';
@@ -266,7 +267,7 @@ export function animateTong(host, root) {
       a.rotation.x=angry?-.9:walk?step*i*.63:banana.visible&&j?-1.35:-.12;
       legs[j].rotation.x=walk?step*i*.57:0;
     });
-    const working=!rest&&!reacting&&now>=overrideUntil;
+    const working=!lifted&&!rest&&!reacting&&now>=overrideUntil;
     const survey=working&&field;
     const sight=working&&phase>=46&&phase<51;
     const note=working&&phase>=51&&phase<56;
@@ -379,6 +380,13 @@ export function animateTong(host, root) {
       puffs.forEach((m,i)=>{const u=(t+i/3)%1;m.visible=drop===0;m.position.set(.86+.21*Math.sin(u*5),u*1.26,1.52);m.scale.setScalar(.105*(1-u));});
     }
     if(caught&&now-caughtAt>560){elapsed+=6-local;caught='';}
+    if(lifted){
+      tag.hidden=true;canvas.dataset.activity='lift';
+      body.rotation.y=0;body.rotation.z=.11*Math.sin(t*8);
+      mouth.scale.y=.21;
+      arms.forEach((arm,j)=>arm.rotation.z=(j?1:-1)*(2.47+.19*Math.sin(t*13)));
+      legs.forEach((leg,j)=>leg.rotation.x=(j?1:-1)*.72*Math.sin(t*15));
+    }
     renderer.render(scene,camera);
   }
   root.append(style); pet.append(canvas); host.classList.add('live');
