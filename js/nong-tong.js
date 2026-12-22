@@ -99,7 +99,7 @@
   function resetIdle() {
     clearTimeout(idle); clearTimeout(nap);
     if (pet.className === 'sleep' || pet.className === 'eat') pet.className = '';
-    idle = setTimeout(() => say('พักกินกล้วยสักลูกก่อนนิ','eat'), 90000);
+    idle = setTimeout(() => say('พักกินกล้วยสักลูกก่อนนิ','eat'), 130000);
     nap = setTimeout(() => say('คร่อก… ถึงปัตตานีแล้วปลุกด้วย','sleep'), 240000);
   }
   get('#fold').onclick = () => fold(true);
@@ -125,7 +125,7 @@
   try { if (localStorage.getItem('tong-fold') === '1') fold(true); } catch {}
   for (const name of ['keydown','pointerdown','wheel']) document.addEventListener(name, resetIdle, {passive:true});
   resetIdle();
-  import("./tong-3d.js?v=field3").then(m => m.animateTong(host, root)).catch(() => { /* Keep the animated SVG on devices without WebGL. */ });
+  import("./tong-3d.js?v=field4").then(m => m.animateTong(host, root)).catch(() => { /* Keep the animated SVG on devices without WebGL. */ });
   say('หวัดดีพี่! ผมกวางตุ้ง จากปัตตานีครับ');
   const reactions = {draw:['แลดี ๆ ตะ ตีแปลงให้ตรงนิ!','wave'],saved:['เออ! บันทึกเรียบร้อย หรอยเลย!','wave'],error:['บันทึกไม่ผ่านหล่าว! ลองเช็กข้อมูลตะ','mad']};
   document.addEventListener('tong-action', e => {

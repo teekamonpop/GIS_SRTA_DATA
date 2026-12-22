@@ -115,6 +115,75 @@ export function animateTong(host, root) {
     arm.scale.y=Math.min(1.45,Math.max(.7,aim.length()));
     arm.quaternion.setFromUnitVectors(down,aim.normalize());
   }
+  const kit={};
+  for(const name of ['hammer','tape','drone','paper','dog','coffee','wipe','phone','smoke']) kit[name]=group(scene);
+  const {hammer,tape,drone,paper,dog,coffee,wipe,phone,smoke}=kit;
+  const stake=group(hammer,1.38,-1.72,1.25);
+  tube(stake,steel,0,0,0,.105,1.12);
+  tube(stake,0xff4220,0,.54,0,.18,.15);
+  const mallet=group(hammer,1,-.42,1.36);
+  tube(mallet,0xab602d,0,.25,0,.085,1.23);
+  box(mallet,0x344957,0,.88,0,.76,.34,.34);
+  const strip=box(tape,yellow,0,-.75,1.51,1,.21,.08);
+  const reel=ball(tape,0xff8700,0,-.75,1.51,.38,.38,.23);
+  const ticks=Array.from({length:10},()=>box(tape,dark,0,-.79,1.57,.027,.12,.04));
+  const craft=group(drone);
+  box(craft,white,0,0,0,.76,.3,.51);
+  ball(craft,blue,0,-.21,.19,.15,.15,.15);
+  const blades=[];
+  for(const i of [-1,1]){
+    box(craft,steel,i*.52,0,0,.72,.09,.12);
+    tube(craft,dark,i*.84,.1,0,.11,.26);
+    blades.push(box(craft,dark,i*.84,.25,0,.83,.045,.1));
+  }
+  box(drone,dark,0,-.77,1.3,1.24,.45,.32);
+  for(const i of [-1,1])tube(drone,dark,i*.45,-.42,1.29,.036,.52);
+  const sheets=[];
+  for(const i of [-1,1]){
+    const page=group(paper);sheets.push(page);
+    box(page,0xfff1c7,i*.64,0,0,1.26,1.46,.05);
+    box(page,0x65b693,i*.74,.15,.04,.62,.67,.025).rotation.z=i*.35;
+    box(page,0x468ac2,i*.62,-.27,.07,1.32,.11,.025).rotation.z=i*.32;
+  }
+  paper.position.set(0,-.77,1.59);
+  const tan=0xc86a27;
+  ball(dog,tan,0,0,0,.7,.32,.34);
+  ball(dog,tan,-.58,.35,0,.45,.44,.4);
+  ball(dog,0xffdb9d,-.94,.24,.12,.31,.2,.24);
+  ball(dog,dark,-1.19,.3,.18,.105,.095,.1);
+  const paws=[];
+  for(const i of [-1,1]){
+    ball(dog,dark,-.68,.44,i*.34,.064,.072,.055);
+    ball(dog,0x763619,-.4,.65,i*.2,.14,.33,.12).rotation.z=-.39;
+    for(const j of [-1,1])paws.push(ball(dog,tan,i*.4,-.31,j*.17,.12,.34,.12));
+  }
+  const tail=ball(dog,tan,.77,.26,0,.12,.49,.12);
+  const mug=group(coffee);
+  tube(mug,0x922541,0,0,0,.34,.67);
+  tube(mug,white,0,.34,0,.36,.07);
+  tube(mug,0x553529,0,.38,0,.29,.015);
+  ball(mug,0x922541,.35,0,0,.17,.22,.1);
+  box(wipe,0xa6efff,0,0,0,.78,.43,.16);
+  box(phone,dark,0,0,0,.72,1.13,.15);
+  box(phone,0x56beff,0,0,.09,.58,.9,.04);
+  for(const i of [-1,1])box(phone,white,i*.05,i*.2,.13,.35,.11,.02);
+  const cig=group(smoke);
+  box(cig,white,0,0,0,.74,.09,.09);
+  const ember=ball(cig,0xff4800,.37,0,0,.07,.07,.07);
+  const bin=group(smoke,1.54,-1.86,1.4);
+  tube(bin,steel,0,0,0,.34,.71);tube(bin,dark,0,.36,0,.36,.08);
+  const puffs=[0,1,2].map(()=>ball(smoke,0xc4cbd2,0,0,0,.07,.1,.07));
+  const captions={hammer:'ตอกหมุด',tape:'วัดระยะ',drone:'บินสำรวจ',paper:'ตรวจผังแปลง',dog:'พี่หลวง! หมาไล่!',coffee:'พักกาแฟ',wipe:'ร้อนอย่างแรง!',phone:'ดูมือถือแป๊บนึง',smoke:'แอบสูบอีกแล้ว'};
+  let caught='',caughtAt=0;
+  function catchBreak(e){
+    const a=canvas.dataset.activity;
+    if(a!=='phone'&&a!=='smoke')return;
+    e.stopImmediatePropagation();
+    if(caught)return;
+    caught=a;caughtAt=performance.now();
+    tag.textContent=a==='phone'?'เก็บแล้วครับพี่!':'ดับแล้วครับพี่!';
+  }
+  pet.addEventListener('click',catchBreak,true);
   const style=document.createElement('style');
   style.textContent=`
     :host(.live){right:18px;transition:none;will-change:transform}
@@ -132,6 +201,7 @@ export function animateTong(host, root) {
   const updateBusy = e => { pause=e.detail; host.classList.toggle('busy',pause); };
   document.addEventListener('tong-busy',updateBusy);
   function dispose(){
+    pet.removeEventListener("click",catchBreak,true);
     document.removeEventListener('tong-busy',updateBusy);
     host.classList.remove('live','near-left','high','busy');
     host.style.transform=''; tag.remove();canvas.remove(); style.remove();
@@ -143,7 +213,7 @@ export function animateTong(host, root) {
     if(now-prev<40)return;
     const dt=Math.min(.08,(now-prev)/1000);prev=now;
     if(host.classList.contains('small')){
-      tag.hidden=true;canvas.dataset.activity='';host.style.transform='';elapsed=0;overrideUntil=0;return;
+      caught='';tag.hidden=true;canvas.dataset.activity='';host.style.transform='';elapsed=0;overrideUntil=0;return;
     }
     if(document.hidden||pause)return;
     const mood=pet.className;
@@ -153,9 +223,11 @@ export function animateTong(host, root) {
     }
     const reacting=now-moodAt<1900 && ['wave','mad'].includes(mood);
     const rest=mood==='sleep'||mood==='eat';
-    if(!reacting&&!rest&&now>overrideUntil&&!pet.matches(':hover,:focus-visible'))elapsed+=dt;
+    if(!caught&&!reacting&&!rest&&now>overrideUntil&&!pet.matches(':hover,:focus-visible'))elapsed+=dt;
     // Walk a third of the route, lower the pole, observe, then lift before moving.
-    const t=now/1000, phase=elapsed%56;
+    const t=now/1000, phase=elapsed%110;
+    const local=(phase-56)%6;
+    const extra=['dog','hammer','tape','drone','paper','coffee','wipe','phone','smoke'][Math.floor((phase-56)/6)];
     const clamp=n=>Math.min(1,Math.max(0,n));
     const ease=n=>{const u=clamp(n);return u*u*(3-2*u);};
     const field=phase>=1&&phase<34;
@@ -172,6 +244,7 @@ export function animateTong(host, root) {
       x=field?(station+ease(legTime/5))/3:phase<1?0:1-ease((phase-34)/12);
     }
 
+    if(extra==='dog'&&!rest&&now>=overrideUntil)x=ease(1-Math.abs(local-3)/3);
     const room=Math.max(0,innerWidth-host.offsetWidth-38);
     const dx=-x*room;
     host.style.transform='translate3d('+dx+'px,0,0)';
@@ -196,9 +269,9 @@ export function animateTong(host, root) {
     const working=!rest&&!reacting&&now>=overrideUntil;
     const survey=working&&field;
     const sight=working&&phase>=46&&phase<51;
-    const note=working&&phase>=51;
+    const note=working&&phase>=51&&phase<56;
     const action=survey?(walkingOut?'carry':stop<1.25?'plant':stop<4?'measure':stop<5?'fixed':'lift')
-      :sight?'scope':note?'record':walk?'walk':'idle';
+      :sight?'scope':note?'record':working&&extra?extra:walk?'walk':'idle';
     if(canvas.dataset.activity!==action){
       canvas.dataset.activity=action;
       tag.hidden=!survey||walkingOut;
@@ -240,6 +313,72 @@ export function animateTong(host, root) {
       reach(arms[0],-.69,-.65,1.17);
       reach(arms[1],.25+.29*Math.sin(t*5),-.54+.12*Math.cos(t*8),1.39);
     }
+    for(const [name,obj] of Object.entries(kit))obj.visible=name===action;
+    if(captions[action]&&!caught){
+      tag.hidden=false;tag.textContent=captions[action];tag.style.background='#532231';
+    }
+    const beat=(Math.sin(t*3)+1)/2;
+    if(action==='hammer'){
+      const hit=Math.pow(Math.sin(local*2.1),4);
+      stake.position.y=-1.68-.055*Math.floor(local*2.1/Math.PI+.5);
+      mallet.position.set(.96,-.26-.26*hit,1.28);
+      mallet.rotation.z=-.3-2.36*hit;
+      reach(arms[1],.96,mallet.position.y,1.2);
+      head.rotation.x=.18+.16*hit;
+    }else if(action==='tape'){
+      const w=.55+2.45*Math.sin(local*Math.PI/6);
+      strip.scale.x=w;reel.position.x=w/2;
+      ticks.forEach((m,i)=>m.position.x=(i/10-.5)*w);
+      for(const i of [0,1])reach(arms[i],(i-.5)*w,-.75,1.22);
+      head.rotation.x=.32;
+    }else if(action==='drone'){
+      const flight=Math.sin(local*Math.PI/6);
+      craft.position.set(1.25*Math.cos(local*1.3),-1.78+3.88*flight,1.66);
+      craft.rotation.z=.1*Math.sin(t*4);
+      blades.forEach(m=>m.rotation.y=t*43);
+      head.rotation.x=.26-.58*flight;
+      for(const i of [0,1])reach(arms[i],i-.5,-.83,1.19);
+    }else if(action==='paper'){
+      const open=Math.min(1,local,6-local);
+      sheets.forEach((page,i)=>page.rotation.y=(i?1:-1)*(1.42-open*1.21));
+      for(const i of [0,1])reach(arms[i],(i?1:-1)*(.25+.98*open),-.74,1.28);
+      head.rotation.x=.31;head.rotation.y=.32*Math.sin(t*2);
+    }else if(action==='dog'){
+      const run=Math.sin(t*17);
+      const dir=local<3?1:-1;
+      body.position.x=-.81*dir;body.position.y=Math.abs(run)*.19;
+      body.rotation.y=-dir*.93;head.rotation.y=dir*(.64+.54*beat);
+      mouth.scale.y=.22;
+      dog.position.set(1.25*dir,-1.63+.27*Math.abs(run),1.31);
+      dog.rotation.y=dir===1?.24:Math.PI-.24;
+      tail.rotation.z=-.75+.46*run;
+      paws.forEach((m,i)=>m.rotation.z=(i%2?1:-1)*run);
+      legs.forEach((m,i)=>m.rotation.x=(i?1:-1)*run);
+      arms.forEach((m,i)=>m.rotation.x=(i?-1:1)*run);
+    }else if(action==='coffee'){
+      body.position.y=-.4;legs.forEach(m=>m.rotation.x=-1.35);
+      mug.position.set(.8-.69*beat,-1.07+.56*beat,1.53);
+      mug.rotation.z=.53*beat;head.rotation.x=-.17*beat;
+      reach(arms[1],mug.position.x+.22,mug.position.y,1.25);
+    }else if(action==='wipe'){
+      wipe.position.set(.74*Math.sin(t*4),.9,1.39);
+      head.rotation.z=.15*Math.sin(t*4);
+      reach(arms[1],wipe.position.x,.79,1.16);
+    }else if(action==='phone'){
+      const hide=caught?ease((now-caughtAt)/390):ease((local-5.45)/.55);
+      phone.position.set(.32+.48*hide,-.49-1.15*hide,1.51);
+      phone.scale.setScalar(1-hide);
+      head.rotation.x=.4*(1-hide);
+      reach(arms[1],phone.position.x+.23,phone.position.y,1.28);
+      reach(arms[0],.12,-.62+.15*Math.sin(t*8),1.41);
+    }else if(action==='smoke'){
+      const drop=caught?ease((now-caughtAt)/490):ease((local-5.35)/.65);
+      cig.position.set(.45+1.09*drop,-.03-1.68*drop,1.48);
+      cig.rotation.z=-1.56*drop;ember.visible=drop<.06;cig.visible=drop<.9;
+      reach(arms[1],cig.position.x,cig.position.y,1.2);
+      puffs.forEach((m,i)=>{const u=(t+i/3)%1;m.visible=drop===0;m.position.set(.86+.21*Math.sin(u*5),u*1.26,1.52);m.scale.setScalar(.105*(1-u));});
+    }
+    if(caught&&now-caughtAt>560){elapsed+=6-local;caught='';}
     renderer.render(scene,camera);
   }
   root.append(style); pet.append(canvas); host.classList.add('live');
