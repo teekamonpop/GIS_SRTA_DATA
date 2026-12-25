@@ -3751,6 +3751,13 @@ function setupCustomLayerPanel() {
 
 setTimeout(setupCustomLayerPanel, 3000);
 console.log("WEB GIS READY");
+import("./survey.js?v=1").then(({survey}) => {
+  if (!window.proj4 || !window.turf) throw new Error("Survey libraries unavailable");
+  survey(map, drawnItems, supabase, currentProjectId);
+}).catch(error => {
+  console.error("Survey tools", error);
+  showAppPopup("โหลดเครื่องมือรังวัดไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ");
+});
 
 // ====================
 // LOGOUT

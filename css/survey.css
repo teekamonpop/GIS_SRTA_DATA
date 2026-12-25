@@ -1,0 +1,28 @@
+.survey-tools{position:absolute;z-index:1120;top:12px;right:12px;width:min(326px,calc(100% - 82px));max-height:calc(100% - 30px);display:flex;flex-direction:column;border-radius:17px;overflow:hidden;background:white;color:#382e31;box-shadow:0 8px 34px #20111a44;font:14px/1.5 var(--survey-font,sans-serif)}
+.survey-tools [hidden],.survey-tools[hidden]{display:none}
+.survey-tools header,.survey-tools .pair,.survey-tools label{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.survey-tools header{background:#852e3b;color:white;padding:10px 15px;justify-content:space-between;font-weight:700}
+.survey-tools .inside{padding:13px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.survey-tools .inside>*{flex:none}
+.survey-tools :is(button,input,select,textarea){font:inherit;accent-color:#852e3b;min-width:0}
+.survey-tools :is(button,select,textarea,input[type=number]){color:#702337;border:1px solid #e7d9dd;border-radius:9px;padding:6px 8px;background:white;box-sizing:border-box}
+.survey-tools :is(button,summary){cursor:pointer;font-weight:600}
+.survey-tools summary{padding:5px 0}
+.survey-tools button:hover,.survey-tools #survey-done,.survey-tools #survey-add,.survey-toggle[aria-expanded=true]{background:#852e3b;color:white}
+.survey-tools button:disabled{opacity:.45;cursor:default}
+.survey-tools #survey-close{line-height:1;font-size:19px;background:#ffffff22;color:white}
+.survey-tools .pair>*,.survey-tools select{flex:1}
+.survey-tools textarea,.survey-tools #survey-target,.survey-tools details button{width:100%;margin:4px 0}
+.survey-tools input[type=number]{width:76px}
+.survey-tools #survey-utm,.survey-tools #survey-live:not(:empty){padding:8px;border-radius:9px;color:#782736;background:#faf1f3;font-size:12px;font-variant-numeric:tabular-nums}
+.survey-tools table{width:100%;font-size:12px;text-align:right}
+.survey-tools #survey-points{overflow:auto;max-height:190px}
+.survey-tools #survey-result{white-space:pre-line}
+.survey-tools #survey-msg,.survey-tools #survey-size{color:#842c3b;font-weight:600}
+.survey-tools small{color:#726669}
+.survey-tools :is(#survey-result,#survey-msg,#survey-size,#survey-live):empty{display:none}
+.survey-tag span{position:absolute;white-space:nowrap;transform:translate(-50%,-50%);padding:2px 5px;border-radius:6px;color:#502636;background:#fff;box-shadow:0 1px 5px #0005;font:600 12px/1.5 sans-serif}
+.survey-tag.vertex span{border-radius:50%;background:#852e3b;color:white;border:1px solid white}
+#map.survey-cross,#map.survey-cross .leaflet-interactive{cursor:crosshair}
+.map-stage:has(.survey-tools:not([hidden]))~#nong-tong,body:has(.survey-tools:not([hidden])) #nong-tong{visibility:hidden}
+@media(max-width:720px){.survey-tools{top:auto;bottom:8px;max-height:43%;right:8px}}
